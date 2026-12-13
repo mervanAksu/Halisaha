@@ -23,3 +23,4 @@ Adımlar:
 7. Metinleri `lib/core/l10n/strings.dart` dosyasına ekle. Renkleri `context.tokens` (AppTokens) üzerinden kullan; voltaj `highlight` üstüne yalnızca `onHighlight` yazılır (docs/DESIGN.md, ADR-10).
 8. Test: model `fromJson` için unit test, kritik ekranlar için widget test (`test/`).
 9. `flutter analyze` ve `flutter test` temiz olmalı.
+10. Kolon izni olan tablolarda (`bookings`, `venues`) `select('*')` kullanılmaz; açık kolon listesi kullanılır (`bookingColumns`). Sahte repository'li testler bu hatayı yakalamaz.

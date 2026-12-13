@@ -155,9 +155,10 @@ class _BookingTile extends StatelessWidget {
     final t = context.tokens;
     final theme = Theme.of(context);
     final style = OwnerBookingStyle.of(booking, t);
-    final subtitle = isManualBooking(booking) && (booking.customerName ?? '').isNotEmpty
-        ? '$pitchName · ${booking.customerName}'
-        : '$pitchName · ${ownerSourceLabelOf(booking)}';
+    final who = isManualBooking(booking) && (booking.customerName ?? '').isNotEmpty
+        ? booking.customerName!
+        : ownerSourceLabelOf(booking);
+    final subtitle = [pitchName, if (booking.seriesId != null) S.seriesTag, who].join(' · ');
     return Material(
       color: t.card,
       borderRadius: BorderRadius.circular(AppRadius.card),

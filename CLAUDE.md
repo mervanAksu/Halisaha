@@ -80,4 +80,5 @@ cd apps/owner_panel && npm ci && npm run typecheck && npm run lint && npm run de
 - 2026-11-21: Supabase `is_admin()` MFA ister; testlerde admin için `request.jwt.claims = {"aal":"aal2"}` ayarlanır.
 - 2026-11-22: Owner MFA yalnızca panel arayüzünde zorlanıyordu; aal1 JWT tüm owner haklarına ulaşıyordu. Çözüm: `owner_mfa_satisfied()` ortak owner yardımcılarında (migration 100000, A107, test 60). Ders: arayüzde zorlanan güvenlik kuralı veritabanında da zorlanır.
 - 2026-12-13: F-03 düzeltmesi "anahtarsız saha yayına alınamaz" diyordu ve ADR-9'daki kaporasız modu fiilen kapatmıştı. Ders: güvenlik düzeltmesi bir ürün kararını (ADR) etkiliyorsa ikisi birlikte test edilir (70g, A113).
+- 2026-12-13: Mobil uygulama `bookings` tablosunu `select('*')` ile okuyordu; F-06 kolon izinleri yüzünden canlıda "permission denied" olurdu. Testler sahte repository kullandığı için yakalanmadı. Ders: kolon izni olan tabloda istemci her zaman açık kolon listesi kullanır (`bookingColumns`, panelde `BOOKING_COLUMNS`); yeni bir kolon izni eklendiğinde istemci sorguları da taranır.
 - Bu tür dersler buraya kısa bir satır olarak eklenir ve ilgili skill dosyası da güncellenir.

@@ -28,6 +28,11 @@ void main() {
     'too_many_payment_attempts': 'Bu rezervasyon için çok fazla ödeme denemesi yapıldı. Yeni bir saat seç.',
     'slot_started': 'Bu maç başladığı için işlem yapılamaz.',
     'customer_blocked': 'Bu sahada online rezervasyon yapamıyorsun. Saat için sahayı arayabilirsin.',
+    'pro_required': 'Bu özellik Pro pakette.',
+    'no_slots_available': 'Seçilen haftaların hepsi dolu.',
+    'invalid_weeks': 'Hafta sayısı 1 ile 26 arasında olmalı.',
+    'customer_name_required': 'Müşteri adı gerekli.',
+    'customer_not_found': 'Bu müşteri sahanızda uygulamadan rezervasyon yapmamış.',
   };
 
   test('every contract code maps to its Turkish message', () {

@@ -38,6 +38,13 @@ enum RefundPreview {
 /// Window used when the venue join is missing (matches the column default).
 const int defaultCancellationWindowHours = 24;
 
+/// Columns of `bookings` clients may read. Never `select('*')`: `commission_kurus` has no client column
+/// grant (F-06), and Postgres refuses `*` outright when one column is not readable.
+const String bookingColumns =
+    'id, pitch_id, venue_id, user_id, source, status, starts_at, ends_at, price_kurus, deposit_kurus, '
+    'hold_expires_at, customer_name, customer_phone, note, cancelled_at, cancelled_by, cancel_reason, '
+    'created_at, updated_at, cancellation_window_hours, confirmed_at, series_id';
+
 /// A row of `bookings`, optionally joined with `pitches(name, format)` and
 /// `venues(name, district, address, lat, lng, cancellation_window_hours)`.
 class Booking {
@@ -66,6 +73,7 @@ class Booking {
     this.customerName,
     this.customerPhone,
     this.note,
+    this.seriesId,
   });
 
   factory Booking.fromJson(Map<String, dynamic> json) {
@@ -96,6 +104,7 @@ class Booking {
       customerName: json['customer_name'] as String?,
       customerPhone: json['customer_phone'] as String?,
       note: json['note'] as String?,
+      seriesId: json['series_id'] as String?,
     );
   }
 
@@ -126,6 +135,9 @@ class Booking {
   final String? customerPhone;
   final String? note;
 
+  /// Set when the booking belongs to a weekly recurring series (Pro, ADR-13).
+  final String? seriesId;
+
   Booking copyWith({BookingStatus? status, DateTime? cancelledAt}) {
     return Booking(
       id: id,
@@ -152,6 +164,7 @@ class Booking {
       customerName: customerName,
       customerPhone: customerPhone,
       note: note,
+      seriesId: seriesId,
     );
   }
 

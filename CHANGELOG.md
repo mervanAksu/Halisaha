@@ -3,6 +3,14 @@
 Format: [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/). Sürümleme: SemVer.
 
 ## [Unreleased]
+### Added (2026-12-13, mobil İşletme sekmesi)
+- Mobil işletmeci paneline **İşletme** sekmesi: paket kartı (Pro/Ücretsiz), **Sabit rezervasyonlar** (liste, yeni seri formu, seriyi durdur), **Müşteriler ve kara liste**, **Doluluk ve ciro raporu** (son 7 / 30 gün, önümüzdeki 14 gün). Web panelindeki Pro ekranlarıyla aynı RPC'leri kullanır. Pro olmayan işletmede araçlar kilitli görünür ve paketi anlatır.
+- Demo: Mavi Çim 90 günlük Pro'da; 30 günlük gerçekçi geçmiş, iki sabit seri, gelmeme alışkanlığı olan iki müşteri. Tanıtım sayfasında işletmeci demosuna doğrudan link (`?mode=owner`).
+- Rezervasyon listesinde sabit rezervasyonlar "Sabit" etiketiyle görünür; alt sekme "Rezervasyon" yerine "Maçlar" (beş sekme dar ekrana sığsın diye).
+
+### Fixed (2026-12-13)
+- **Mobil uygulama rezervasyonları `select('*')` ile okuyordu**; komisyon kolonu istemciye kapalı olduğu için (F-06) gerçek veritabanında bu istek "permission denied" ile reddediliyordu: oyuncunun Maçlarım ekranı ve mobil işletmeci paneli canlıda açılmazdı. Açık kolon listesi (`bookingColumns`) ve test eklendi.
+
 ### Added (2026-12-13, ADR-13 / ADR-14 — Van pilotu)
 - **İşletme Pro paketi** (aylık abonelik için): Ücretsiz paket (listelenme, online rezervasyon, takvim, telefon rezervasyonu, saat kapatma, geldi/gelmedi) değişmedi. Pro'da: **sabit rezervasyonlar** (her hafta aynı saatteki takım, 26 haftaya kadar; dolu haftalar atlanır), **müşteri listesi** (maç, geldi, gelmedi, iptal), **kara liste** (o sahada online rezervasyon kapanır), **doluluk ve tahmini ciro raporu**. Panelde Paketim, Sabit Rezervasyonlar, Müşteriler, Raporlar ekranları.
 - Admin: tesise "90 gün Pro", tarihe kadar Pro veya Ücretsiz (denetim kaydına yazılır); **İşletmeci Ekle** ekranı (e-postayla işletmeci yetkisi, SQL gerekmez).

@@ -2,11 +2,13 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/errors/app_exception.dart';
 import '../../../core/l10n/strings.dart';
+import '../../../core/utils/formatters.dart';
 import '../../../core/utils/json_utils.dart';
 import '../../booking/domain/booking.dart';
 import '../../venues/domain/pitch.dart';
 import '../domain/owner_logic.dart';
 import '../domain/owner_models.dart';
+import '../domain/owner_pro_models.dart';
 
 /// Everything the in-app owner panel needs from the backend. The Supabase implementation talks to
 /// the owner RPCs and the RLS-protected tables of docs/API_CONTRACT.md; the demo build swaps in an
@@ -54,6 +56,37 @@ abstract class OwnerRepository {
     required int depositKurus,
     required bool isActive,
   });
+
+  // --- Pro package (ADR-13) ---------------------------------------------------------------------
+
+  /// RPC `owner_get_plan`.
+  Future<OwnerPlan> fetchPlan(String venueId);
+
+  /// RPC `owner_list_booking_series` (not gated: an expired plan still lists and stops series).
+  Future<List<BookingSeries>> fetchSeries(String venueId);
+
+  /// RPC `owner_create_booking_series` (Pro). [firstStartsAt] is the first match's instant.
+  Future<SeriesResult> createSeries({
+    required String pitchId,
+    required DateTime firstStartsAt,
+    required int durationMinutes,
+    required int weeks,
+    required String customerName,
+    String? customerPhone,
+    String? note,
+  });
+
+  /// RPC `owner_cancel_booking_series`: cancels every future match, returns how many.
+  Future<int> cancelSeries(String seriesId);
+
+  /// RPC `owner_customer_stats` (Pro).
+  Future<List<CustomerStat>> fetchCustomerStats(String venueId);
+
+  /// RPC `owner_block_customer` (Pro) / `owner_unblock_customer`.
+  Future<void> setCustomerBlocked({required String venueId, required String userId, required bool blocked, String? reason});
+
+  /// RPC `owner_venue_report` (Pro). Dates are Istanbul calendar dates, both inclusive.
+  Future<VenueReport> fetchReport({required String venueId, required DateTime from, required DateTime to});
 }
 
 class SupabaseOwnerRepository implements OwnerRepository {
@@ -138,7 +171,7 @@ class SupabaseOwnerRepository implements OwnerRepository {
       guard(() async {
         final response = await _client
             .from('bookings')
-            .select('*')
+            .select(bookingColumns)
             .eq('venue_id', venueId)
             .gte('starts_at', fromUtc.toUtc().toIso8601String())
             .lt('starts_at', toUtc.toUtc().toIso8601String())
@@ -219,5 +252,82 @@ class SupabaseOwnerRepository implements OwnerRepository {
             .select(_pitchColumns)
             .single();
         return Pitch.fromJson(row);
+      });
+
+  @override
+  Future<OwnerPlan> fetchPlan(String venueId) => guard(() async {
+        final response = await _client.rpc('owner_get_plan', params: {'p_venue_id': venueId});
+        final rows = asRows(response);
+        return rows.isEmpty ? OwnerPlan.free : OwnerPlan.fromJson(rows.first);
+      });
+
+  @override
+  Future<List<BookingSeries>> fetchSeries(String venueId) => guard(() async {
+        final response = await _client.rpc('owner_list_booking_series', params: {'p_venue_id': venueId});
+        return asRows(response).map(BookingSeries.fromJson).toList();
+      });
+
+  @override
+  Future<SeriesResult> createSeries({
+    required String pitchId,
+    required DateTime firstStartsAt,
+    required int durationMinutes,
+    required int weeks,
+    required String customerName,
+    String? customerPhone,
+    String? note,
+  }) =>
+      guard(() async {
+        final params = <String, dynamic>{
+          'p_pitch_id': pitchId,
+          'p_first_starts_at': firstStartsAt.toUtc().toIso8601String(),
+          'p_duration_minutes': durationMinutes,
+          'p_weeks': weeks,
+          'p_customer_name': customerName,
+        };
+        if (customerPhone != null && customerPhone.isNotEmpty) params['p_customer_phone'] = customerPhone;
+        if (note != null && note.isNotEmpty) params['p_note'] = note;
+        final response = await _client.rpc('owner_create_booking_series', params: params);
+        return SeriesResult.fromJson(asRow(response));
+      });
+
+  @override
+  Future<int> cancelSeries(String seriesId) => guard(() async {
+        final response = await _client.rpc('owner_cancel_booking_series', params: {'p_series_id': seriesId});
+        return asInt(response);
+      });
+
+  @override
+  Future<List<CustomerStat>> fetchCustomerStats(String venueId) => guard(() async {
+        final response = await _client.rpc('owner_customer_stats', params: {'p_venue_id': venueId});
+        return asRows(response).map(CustomerStat.fromJson).toList();
+      });
+
+  @override
+  Future<void> setCustomerBlocked({
+    required String venueId,
+    required String userId,
+    required bool blocked,
+    String? reason,
+  }) =>
+      guard(() async {
+        if (blocked) {
+          final params = <String, dynamic>{'p_venue_id': venueId, 'p_user_id': userId};
+          if (reason != null && reason.isNotEmpty) params['p_reason'] = reason;
+          await _client.rpc('owner_block_customer', params: params);
+        } else {
+          await _client.rpc('owner_unblock_customer', params: {'p_venue_id': venueId, 'p_user_id': userId});
+        }
+      });
+
+  @override
+  Future<VenueReport> fetchReport({required String venueId, required DateTime from, required DateTime to}) =>
+      guard(() async {
+        final response = await _client.rpc('owner_venue_report', params: {
+          'p_venue_id': venueId,
+          'p_from': formatIsoDate(from),
+          'p_to': formatIsoDate(to),
+        });
+        return VenueReport.fromJson(asRow(response));
       });
 }

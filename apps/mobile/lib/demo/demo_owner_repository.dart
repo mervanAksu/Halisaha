@@ -5,6 +5,8 @@ import '../features/booking/domain/booking.dart';
 import '../features/owner/data/owner_repository.dart';
 import '../features/owner/domain/owner_logic.dart';
 import '../features/owner/domain/owner_models.dart';
+import '../features/owner/domain/owner_pro_logic.dart';
+import '../features/owner/domain/owner_pro_models.dart';
 import '../features/venues/domain/pitch.dart';
 import 'demo_data.dart';
 import 'demo_store.dart';
@@ -26,6 +28,8 @@ class DemoOwnerRepository implements OwnerRepository {
   final Map<String, List<DayHours>> _hours = <String, List<DayHours>>{};
   final List<Booking> _bookings = <Booking>[];
   final Map<String, OwnerContact> _contacts = <String, OwnerContact>{};
+  final List<_DemoSeries> _series = <_DemoSeries>[];
+  final Set<String> _blocked = <String>{}; // '<venueId>|<userId>'
   int _nextId = 1;
 
   Future<void> _latency() => Future<void>.delayed(const Duration(milliseconds: 150));
@@ -125,6 +129,7 @@ class DemoOwnerRepository implements OwnerRepository {
     String? customerPhone,
     String? note,
     DateTime? holdExpiresAt,
+    String? seriesId,
   }) {
     final venue = _store.venueById(venueId)!;
     final end = endsAt ?? startsAt.add(Duration(minutes: pitch.slotMinutes));
@@ -150,6 +155,7 @@ class DemoOwnerRepository implements OwnerRepository {
       customerName: customerName,
       customerPhone: customerPhone,
       note: note,
+      seriesId: seriesId,
     );
   }
 
@@ -256,6 +262,239 @@ class DemoOwnerRepository implements OwnerRepository {
     return updated;
   }
 
+
+  // --- Pro package ---------------------------------------------------------------------------
+
+  /// The demo venues are on a 90-day Pro trial, so the whole package can be shown.
+  @override
+  Future<OwnerPlan> fetchPlan(String venueId) async {
+    await _latency();
+    return OwnerPlan(isPro: true, hasPro: true, expiresAt: _store.now().add(const Duration(days: 90)));
+  }
+
+  @override
+  Future<List<BookingSeries>> fetchSeries(String venueId) async {
+    await _latency();
+    final now = _store.now();
+    final list = <BookingSeries>[];
+    for (final s in _series.where((s) => s.venueId == venueId)) {
+      final future = _bookings
+          .where((b) => b.seriesId == s.id && b.status == BookingStatus.confirmed && b.startsAt.isAfter(now))
+          .toList()
+        ..sort((a, b) => a.startsAt.compareTo(b.startsAt));
+      list.add(BookingSeries(
+        id: s.id,
+        pitchId: s.pitch.id,
+        pitchName: s.pitch.name,
+        customerName: s.customerName,
+        customerPhone: s.customerPhone,
+        note: s.note,
+        isoWeekday: s.isoWeekday,
+        localStartMinutes: s.startMinutes,
+        durationMinutes: s.durationMinutes,
+        weeks: s.weeks,
+        upcoming: future.length,
+        cancelledAt: s.cancelledAt,
+        nextStartsAt: future.isEmpty ? null : future.first.startsAt,
+      ));
+    }
+    list.sort((a, b) {
+      if (a.stopped != b.stopped) return a.stopped ? 1 : -1;
+      final d = a.isoWeekday.compareTo(b.isoWeekday);
+      return d != 0 ? d : a.localStartMinutes.compareTo(b.localStartMinutes);
+    });
+    return list;
+  }
+
+  @override
+  Future<SeriesResult> createSeries({
+    required String pitchId,
+    required DateTime firstStartsAt,
+    required int durationMinutes,
+    required int weeks,
+    required String customerName,
+    String? customerPhone,
+    String? note,
+  }) async {
+    await _latency();
+    final pitch = _pitch(pitchId);
+    if (pitch == null) throw AppException.fromCode('forbidden');
+    if (weeks < 1 || weeks > 26) throw AppException.fromCode('invalid_weeks');
+    if (durationMinutes < 30 || durationMinutes > 240) throw AppException.fromCode('invalid_range');
+    if (customerName.trim().isEmpty) throw AppException.fromCode('customer_name_required');
+    return _addSeries(
+      pitch: pitch,
+      firstStartsAt: firstStartsAt,
+      durationMinutes: durationMinutes,
+      weeks: weeks,
+      customerName: customerName.trim(),
+      customerPhone: customerPhone,
+      note: note,
+    );
+  }
+
+  SeriesResult _addSeries({
+    required Pitch pitch,
+    required DateTime firstStartsAt,
+    required int durationMinutes,
+    required int weeks,
+    required String customerName,
+    String? customerPhone,
+    String? note,
+    bool seedHistory = false,
+  }) {
+    final now = _store.now();
+    if (!seedHistory && firstStartsAt.isBefore(now.subtract(const Duration(hours: 1)))) {
+      throw AppException.fromCode('slot_in_past');
+    }
+    final local = toIstanbul(firstStartsAt);
+    final venueId = _venueOfPitch(pitch.id);
+    final series = _DemoSeries(
+      id: 'demo-series-${_nextId++}',
+      venueId: venueId,
+      pitch: pitch,
+      customerName: customerName,
+      customerPhone: customerPhone,
+      note: note,
+      isoWeekday: local.weekday,
+      startMinutes: local.hour * 60 + local.minute,
+      durationMinutes: durationMinutes,
+      weeks: weeks,
+    );
+    _expireHolds();
+    var created = 0, skipped = 0;
+    for (final start in seriesStarts(
+      firstDateWallClock: DateTime.utc(local.year, local.month, local.day),
+      startMinutes: series.startMinutes,
+      weeks: weeks,
+    )) {
+      final end = start.add(Duration(minutes: durationMinutes));
+      final past = start.isBefore(now.subtract(const Duration(hours: 1)));
+      if ((past && !seedHistory) || _overlaps(pitch.id, start, end) || (past && _takenInPast(pitch.id, start, end))) {
+        skipped++;
+        continue;
+      }
+      _bookings.add(_make(
+        pitch: pitch,
+        venueId: venueId,
+        source: 'manual',
+        status: past ? BookingStatus.completed : BookingStatus.confirmed,
+        startsAt: start,
+        endsAt: end,
+        customerName: customerName,
+        customerPhone: customerPhone,
+        note: note,
+        seriesId: series.id,
+      ));
+      created++;
+    }
+    if (created == 0) throw AppException.fromCode('no_slots_available');
+    _series.add(series);
+    return SeriesResult(created: created, skipped: skipped);
+  }
+
+  /// A played (or missed) booking already uses this past slot.
+  bool _takenInPast(String pitchId, DateTime start, DateTime end) => _bookings.any((b) =>
+      b.pitchId == pitchId &&
+      (b.status == BookingStatus.completed || b.status == BookingStatus.noShow || b.status == BookingStatus.confirmed) &&
+      b.startsAt.isBefore(end) &&
+      b.endsAt.isAfter(start));
+
+  @override
+  Future<int> cancelSeries(String seriesId) async {
+    await _latency();
+    final s = _series.where((x) => x.id == seriesId).firstOrNull;
+    if (s == null) throw AppException.fromCode('forbidden');
+    final now = _store.now();
+    var count = 0;
+    for (var i = 0; i < _bookings.length; i++) {
+      final b = _bookings[i];
+      if (b.seriesId == seriesId && b.status == BookingStatus.confirmed && b.startsAt.isAfter(now)) {
+        _bookings[i] = b.copyWith(status: BookingStatus.cancelled, cancelledAt: now);
+        count++;
+      }
+    }
+    s.cancelledAt ??= now;
+    return count;
+  }
+
+  @override
+  Future<List<CustomerStat>> fetchCustomerStats(String venueId) async {
+    await _latency();
+    final now = _store.now();
+    final groups = <String, List<Booking>>{};
+    for (final b in _bookings) {
+      if (b.venueId != venueId || b.startsAt.isBefore(now.subtract(const Duration(days: 365)))) continue;
+      if (b.source == 'block' || b.status == BookingStatus.pendingPayment || b.status == BookingStatus.expired) continue;
+      final String key;
+      if (b.source == 'app') {
+        if (b.userId == null) continue;
+        key = 'u:${b.userId}';
+      } else {
+        final digits = (b.customerPhone ?? '').replaceAll(RegExp(r'\D'), '');
+        final name = (b.customerName ?? '').trim().toLowerCase();
+        if (digits.isEmpty && name.isEmpty) continue;
+        key = digits.isNotEmpty ? 'p:${digits.length > 10 ? digits.substring(digits.length - 10) : digits}' : 'n:$name';
+      }
+      groups.putIfAbsent(key, () => <Booking>[]).add(b);
+    }
+    final stats = <CustomerStat>[];
+    groups.forEach((key, list) {
+      list.sort((a, b) => b.startsAt.compareTo(a.startsAt));
+      final first = list.first;
+      final isApp = first.source == 'app';
+      final contact = isApp ? _contacts[first.userId] : null;
+      stats.add(CustomerStat(
+        key: key,
+        userId: isApp ? first.userId : null,
+        fullName: isApp ? contact?.fullName : first.customerName,
+        phone: isApp ? contact?.phone : first.customerPhone,
+        isApp: isApp,
+        bookings: list.where((b) => b.status != BookingStatus.cancelled).length,
+        completed: list.where((b) => b.status == BookingStatus.completed).length,
+        noShow: list.where((b) => b.status == BookingStatus.noShow).length,
+        cancelled: list.where((b) => b.status == BookingStatus.cancelled).length,
+        lastStartsAt: first.startsAt,
+        blocked: isApp && _blocked.contains('$venueId|${first.userId}'),
+      ));
+    });
+    stats.sort((a, b) {
+      final n = b.noShow.compareTo(a.noShow);
+      if (n != 0) return n;
+      final c = b.bookings.compareTo(a.bookings);
+      return c != 0 ? c : (b.lastStartsAt ?? now).compareTo(a.lastStartsAt ?? now);
+    });
+    return stats;
+  }
+
+  @override
+  Future<void> setCustomerBlocked({
+    required String venueId,
+    required String userId,
+    required bool blocked,
+    String? reason,
+  }) async {
+    await _latency();
+    if (blocked && !_bookings.any((b) => b.venueId == venueId && b.userId == userId && b.source == 'app')) {
+      throw AppException.fromCode('customer_not_found');
+    }
+    final key = '$venueId|$userId';
+    blocked ? _blocked.add(key) : _blocked.remove(key);
+  }
+
+  @override
+  Future<VenueReport> fetchReport({required String venueId, required DateTime from, required DateTime to}) async {
+    await _latency();
+    _expireHolds();
+    return buildVenueReport(
+      bookings: _bookings.where((b) => b.venueId == venueId).toList(),
+      hours: _hours[venueId] ?? const <DayHours>[],
+      activePitches: (_pitches[venueId] ?? const <Pitch>[]).where((p) => p.isActive).length,
+      from: from,
+      to: to,
+    );
+  }
+
   // --- Seed ----------------------------------------------------------------------------------
 
   /// Istanbul wall-clock [hour] on the business day [daysFromToday] away, as a UTC instant.
@@ -339,5 +578,97 @@ class DemoOwnerRepository implements OwnerRepository {
     app(v2[0], demoOvernightVenueId, 0, 1, 'demo-customer-1');
     app(v2[0], demoOvernightVenueId, 1, 20, 'demo-customer-3');
     manual(v2[0], demoOvernightVenueId, -1, 22, 'Hakan Çelik', '+905550000206');
+
+    // A fixed team that has played every week for a month and keeps playing (Pro: sabit rezervasyon).
+    _addSeries(
+      pitch: v1[2],
+      firstStartsAt: _at(-24, 21),
+      durationMinutes: v1[2].slotMinutes,
+      weeks: 16,
+      customerName: 'Akşamcılar – Emre',
+      customerPhone: '+905550000301',
+      note: 'Ücret ay sonunda toplu',
+      seedHistory: true,
+    );
+    _addSeries(
+      pitch: v1[0],
+      firstStartsAt: _at(2, 22),
+      durationMinutes: v1[0].slotMinutes,
+      weeks: 8,
+      customerName: 'Ofis Ligi – Deniz',
+      customerPhone: '+905550000302',
+    );
+
+    // Thirty days of history at Mavi Çim: busy evenings, quieter days, a few no-shows, so the customer
+    // list and the report look like a real venue. Deterministic, so screenshots and tests are stable.
+    const names = <(String, String)>[
+      ('Ahmet Yılmaz', '+905550000201'),
+      ('Kerem Şahin', '+905550000204'),
+      ('Mert Öz', '+905550000207'),
+      ('Cem Arslan', '+905550000203'),
+      ('Mehmet Kaya', '+905550000202'),
+      ('Onur Ekinci', '+905550000208'),
+      ('Barış Uçar', '+905550000209'),
+    ];
+    const users = <String>['demo-customer-1', 'demo-customer-2', 'demo-customer-3'];
+    var n = 0;
+    for (var day = -30; day <= -1; day++) {
+      final weekend = toIstanbul(_at(day, 12)).weekday >= DateTime.saturday;
+      final hoursOfDay = <int>[if (weekend) ...[11, 13, 15, 17], 18, 19, 20, 21, 22];
+      for (var pi = 0; pi < v1.length; pi++) {
+        for (final hour in hoursOfDay) {
+          n++;
+          if ((day * 7 + hour * 3 + pi * 5).abs() % 10 < 3) continue; // about 70 % of these slots are played
+          final start = _at(day, hour);
+          final end = start.add(Duration(minutes: v1[pi].slotMinutes));
+          if (_takenInPast(v1[pi].id, start, end)) continue;
+          final viaApp = n % 4 == 0;
+          final who = names[n % names.length];
+          final user = users[n % users.length];
+          // A couple of habitual no-shows (what the blocklist is for); everyone else turns up.
+          final absent = (viaApp && user == 'demo-customer-2' && n % 5 == 0) || (!viaApp && who.$1 == 'Barış Uçar' && n % 5 == 0);
+          final status = absent ? BookingStatus.noShow : BookingStatus.completed;
+          _bookings.add(_make(
+            pitch: v1[pi],
+            venueId: 'demo-venue-1',
+            source: viaApp ? 'app' : 'manual',
+            status: status,
+            startsAt: start,
+            endsAt: end,
+            userId: viaApp ? user : null,
+            customerName: viaApp ? null : who.$1,
+            customerPhone: viaApp ? null : who.$2,
+          ));
+        }
+      }
+    }
   }
+}
+
+/// A recurring series of the demo owner.
+class _DemoSeries {
+  _DemoSeries({
+    required this.id,
+    required this.venueId,
+    required this.pitch,
+    required this.customerName,
+    required this.isoWeekday,
+    required this.startMinutes,
+    required this.durationMinutes,
+    required this.weeks,
+    this.customerPhone,
+    this.note,
+  });
+
+  final String id;
+  final String venueId;
+  final Pitch pitch;
+  final String customerName;
+  final String? customerPhone;
+  final String? note;
+  final int isoWeekday;
+  final int startMinutes;
+  final int durationMinutes;
+  final int weeks;
+  DateTime? cancelledAt;
 }

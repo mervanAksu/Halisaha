@@ -49,6 +49,7 @@ uygulama. Kapora işletmeyi no-show'a karşı korur. İşletme takvimini tek bir
 | P10 | Sabit rezervasyon (Pro) | Saha, ilk gün, saat, süre, 1–26 hafta, müşteri adı → her hafta aynı yerel saatte manuel rezervasyon. Dolu haftalar atlanır ve sayısı gösterilir. Seri tek tıkla durdurulur (gelecek maçlar iptal) |
 | P11 | Müşteriler + kara liste (Pro) | Son 12 ayın müşteri listesi: maç, geldi, gelmedi, iptal, son maç. Uygulama müşterisi kara listeye alınabilir; o sahada online rezervasyon yapamaz |
 | P12 | Raporlar (Pro) | Seçilen aralıkta (≤ 93 gün) doluluk %, tahmini ciro, uygulama/telefon/sabit maç sayısı, gelmeyen ve iptal, günlere göre doluluk |
+| P9–P12 (mobil) | Mobil işletmeci panelinde "İşletme" sekmesi | Paket kartı ve aynı üç Pro aracı (sabit rezervasyon, müşteriler/kara liste, rapor) telefonda da var; demo (`?mode=owner`) Pro açık gelir |
 | P13 | Admin: işletmeci ekle, paket ver | E-postayla `owner` rolü verme; tesise "90 gün Pro", tarihe kadar Pro veya Ücretsiz |
 
 ## v1.1
