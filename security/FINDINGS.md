@@ -7,6 +7,8 @@ Kanıt: [`supabase/tests/40_attacks.sql`](../supabase/tests/40_attacks.sql) (CI'
 
 **Güncelleme (2026-11-22):** S-18 (işletme MFA'sı sunucuda yoktu) kapatıldı. Saldırı paketi: 131 saldırı, **131'i engellendi, açık zafiyet 0**.
 
+**Güncelleme (2026-12-13):** Pro paketi, sabit rezervasyon, müşteri listesi/kara liste, rapor, e-postayla işletmeci yetkisi ve kaporasız sahaların anahtarsız yayını eklendi (migration 20261213090000). Yeni yüzey için 21 saldırı (A108–A113: aal1 çalıntı parola, başka işletmenin verisi, müşteri yetki yükseltme, anonim çağrı, ücretsiz pakette Pro'yu atlatma, anahtarsız sahada kapora açma). Saldırı paketi: 152 saldırı, **152'si engellendi, açık zafiyet 0**. F-03 korunuyor: anahtarsız yayındaki sahada kapora girilemez.
+
 ## Çalıştırılabilir saldırıyla kanıtlanan bulgular
 
 | ID | Önem | Konu | Saldırı | Düzeltme | Durum |

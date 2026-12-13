@@ -61,7 +61,8 @@ price_kurus, deposit_kurus`. Önümüzdeki 15 dakika içinde başlayan slotlar `
 Müşteri. Slotu **10 dakika** tutar (`status='pending_payment'`, `hold_expires_at`). Kapora 0 ise hemen
 `confirmed` döner ve ödeme adımı atlanır.
 Hatalar: `not_authenticated, pitch_not_found, slot_in_past, too_far_ahead, outside_opening_hours,
-too_many_pending_holds, too_many_active_bookings, too_many_recent_holds, slot_taken`.
+too_many_pending_holds, too_many_active_bookings, too_many_recent_holds, slot_taken, customer_blocked`.
+İşletmenin kara listesindeki müşteri o sahada online rezervasyon yapamaz (`customer_blocked`, ADR-13).
 Limitler: aynı anda en fazla 2 bekleyen tutma, en fazla 4 gelecek tarihli aktif rezervasyon (kaporasızlar dahil), son 1 saatte en fazla 6 tutma.
 
 ### `cancel_booking(p_booking_id uuid, p_reason text?)` → `{status, refund_eligible}`
@@ -80,6 +81,16 @@ Doğrulanmış MFA faktörü olan owner için tüm owner hakları **aal2** ister
 | `owner_cancel_booking(p_booking_id, p_reason?)` | Başlamamış bir rezervasyonu iptal eder. Uygulama rezervasyonunda kapora **tam iade** edilir | `forbidden, not_cancellable, slot_started` |
 | `owner_customer_contacts(p_user_ids uuid[])` | Sahasında son 180 günde rezervasyonu olan müşterilerin yalnızca `user_id, full_name, phone` bilgisini döndürür (admin: herkes) | — |
 | `owner_mark_attendance(p_booking_id, p_status 'completed'\|'no_show')` | Geçmiş maçı işaretler (kapalı saat kayıtları işaretlenemez) | `forbidden, invalid_status` |
+| `owner_get_plan(p_venue_id)` → `{plan 'free'\|'pro', plan_expires_at, has_pro}` | Sahanın paketini okur (plan kolonları doğrudan okunamaz) | `forbidden` |
+| `owner_create_booking_series(p_pitch_id, p_first_starts_at, p_duration_minutes, p_weeks 1–26, p_customer_name, p_customer_phone?, p_note?)` → `{series_id, created, skipped[{starts_at, reason}]}` | **Pro.** Haftalık sabit rezervasyon ("abone takım"). Her hafta aynı yerel saatte normal `manual` rezervasyon açar; dolu haftaları atlar ve listeler | `forbidden, pro_required, invalid_weeks, invalid_range, customer_name_required, slot_in_past, no_slots_available` |
+| `owner_list_booking_series(p_venue_id)` | Sabit rezervasyonlar, kalan hafta sayısı ve sıradaki maç | `forbidden` |
+| `owner_cancel_booking_series(p_series_id, p_reason?)` → int | Serinin gelecekteki tüm maçlarını iptal eder (paket bitse de çalışır) | `forbidden` |
+| `owner_customer_stats(p_venue_id)` | **Pro.** Son 365 günün müşteri listesi: rezervasyon, gelme, gelmeme, iptal sayısı, kara liste durumu. Uygulama müşterisinin adı/telefonu yalnızca son 180 günde gerçek rezervasyonu varsa gelir (F-04 kuralı) | `forbidden, pro_required` |
+| `owner_block_customer(p_venue_id, p_user_id, p_reason?)` | **Pro.** Uygulama müşterisini o sahanın online rezervasyonuna kapatır. Yalnızca sahada uygulamadan rezervasyonu olmuş müşteri engellenebilir | `forbidden, pro_required, customer_not_found` |
+| `owner_unblock_customer(p_venue_id, p_user_id)` | Engeli kaldırır (paket bitse de çalışır) | `forbidden` |
+| `owner_venue_report(p_venue_id, p_from, p_to)` → jsonb | **Pro.** En fazla 93 gün: kapasite/dolu dakika, doluluk, tahmini ciro, kapora, uygulama/telefon/sabit rezervasyon sayısı, gelmeme, iptal, haftanın günlerine göre doluluk | `forbidden, pro_required, invalid_range` |
+
+`pro_required`: sahanın paketi `pro` değil veya süresi bitmiş. Admin her zaman geçer. Paketi yalnızca admin değiştirir.
 
 ### Bildirim
 `register_device_token(p_token, p_platform 'ios'|'android')`: FCM token'ını kaydeder. Tablo doğrudan yazılamaz. Aynı token başka kullanıcıdaysa yeni sahibine geçer. Kullanıcı başına en fazla 5 token tutulur.
@@ -88,7 +99,11 @@ Doğrulanmış MFA faktörü olan owner için tüm owner hakları **aal2** ister
 `admin_verify_payout(p_venue_id)`: işletmenin IBAN/vergi bilgisini doğrular. Sahibi değiştirince doğrulama sıfırlanır. `audit_log` tablosunu yalnızca admin okur.
 `admin_list_venues()`: tüm sahaları komisyon ve PayTR anahtarıyla birlikte döndürür (yalnızca admin).
 `admin_update_venue(p_venue_id, p_status?, p_commission_bps?, p_paytr_submerchant_key?)`: sahayı onaylar veya
-askıya alır, komisyonu ve alt üye işyeri anahtarını belirler.
+askıya alır, komisyonu ve alt üye işyeri anahtarını belirler. Kaporalı aktif sahası olan tesis anahtarsız yayına
+alınamaz (`submerchant_key_required`); kaporasız tesis anahtarsız yayına alınabilir (ADR-14). Yayındaki anahtarsız
+tesiste sahaya kapora girilemez (tetikleyici, `submerchant_key_required`).
+`admin_set_venue_plan(p_venue_id, p_plan 'free'|'pro', p_expires_at?)`: paketi ve bitiş tarihini belirler (`audit_log`, eylem `PLAN`). Hatalar: `forbidden, venue_not_found, invalid_plan, invalid_expiry`.
+`admin_grant_owner(p_email)`: o e-postayla kayıtlı hesaba `owner` rolü verir (`audit_log`, eylem `ROLE`). Admin hesabına dokunmaz. Hatalar: `forbidden, user_not_found`.
 
 ### Yalnızca service role (Edge Function / cron)
 `start_payment(booking_id, user_id)`, `confirm_payment(merchant_oid, success, total_amount_kurus, payload)`,
@@ -142,7 +157,15 @@ Yanıt: `204`. Hatalar: `not_authenticated`, `owner_account` (saha sahibi hesapl
 | `too_many_recent_holds` | Kısa sürede çok fazla rezervasyon denemesi yaptın. Biraz sonra tekrar dene. |
 | `too_many_payment_attempts` | Bu rezervasyon için çok fazla ödeme denemesi yapıldı. Yeni bir saat seç. |
 | `slot_started` | Bu maç başladığı için işlem yapılamaz. |
-| `submerchant_key_required` | Sahayı yayına almak için önce PayTR alt üye işyeri anahtarını girin. |
+| `submerchant_key_required` | Kapora almak için önce PayTR alt üye işyeri anahtarı girilmeli. Şimdilik kaporayı 0 bırakın. |
+| `customer_blocked` | Bu sahada online rezervasyon yapamıyorsun. Saat için sahayı arayabilirsin. |
+| `pro_required` | Bu özellik Pro pakette. |
+| `customer_not_found` | Bu müşteri sahanızda uygulamadan rezervasyon yapmamış. |
+| `no_slots_available` | Seçilen haftaların hepsi dolu. |
+| `invalid_weeks` | Hafta sayısı 1 ile 26 arasında olmalı. |
+| `customer_name_required` | Müşteri adı gerekli. |
+| `user_not_found` | Bu e-postayla kayıtlı hesap yok. Önce hesabı oluşturun. |
+| `invalid_expiry` | Bitiş tarihi gelecekte olmalı. |
 | `reauth_required` | Güvenlik için tekrar giriş yapmalısın. |
 | `invalid_token` | Bildirim kaydı geçersiz. |
 | `payment_provider_error` | Ödeme altyapısına ulaşılamadı. Biraz sonra tekrar dene. |

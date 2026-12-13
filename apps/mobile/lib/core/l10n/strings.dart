@@ -56,6 +56,7 @@ abstract final class S {
   static const String errTooManyActiveBookings = 'Aynı anda en fazla 4 aktif rezervasyonun olabilir.';
   static const String errTooManyPaymentAttempts = 'Bu rezervasyon için çok fazla ödeme denemesi yapıldı. Yeni bir saat seç.';
   static const String errSlotStarted = 'Bu maç başladığı için işlem yapılamaz.';
+  static const String errCustomerBlocked = 'Bu sahada online rezervasyon yapamıyorsun. Saat için sahayı arayabilirsin.';
   static const String errProfileMissing = 'Profil bilgilerin yüklenemedi. Tekrar dene.';
   static const String errOtpInvalid = 'Kod hatalı veya süresi dolmuş. Yeni bir kod isteyebilirsin.';
   static const String errTooManyRequests = 'Çok fazla deneme yaptın. Biraz bekleyip tekrar dene.';

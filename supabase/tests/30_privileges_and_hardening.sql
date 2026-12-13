@@ -7,7 +7,10 @@ declare
   allowed_auth text[] := allowed_anon || array['create_booking_hold','cancel_booking','my_completed_match_count',
     'owner_create_manual_booking','owner_cancel_booking','owner_mark_attendance','owner_customer_contacts',
     'admin_update_venue','admin_list_venues','register_device_token','admin_verify_payout',
-    'owner_mfa_satisfied'];
+    'owner_mfa_satisfied',
+    'owner_get_plan','admin_set_venue_plan','admin_grant_owner','owner_create_booking_series',
+    'owner_cancel_booking_series','owner_list_booking_series','owner_customer_stats','owner_block_customer',
+    'owner_unblock_customer','owner_venue_report'];
   bad text := '';
 begin
   for r in

@@ -13,6 +13,8 @@ bookings 1─* payments (merchant_oid unique; status: initiated|succeeded|failed
 profiles *─* venues  via favorites
 profiles 1─* device_tokens
 tr_provinces 1─* tr_districts 1─* venues (city, district) → (province, name)
+venues 1─* booking_series 1─* bookings (series_id)
+venues *─* profiles via venue_customer_blocks (kara liste)
 ```
 
 ## Kritik kurallar
@@ -42,6 +44,17 @@ tr_provinces 1─* tr_districts 1─* venues (city, district) → (province, nam
   Yazım Türkçe büyük/küçük harf kuralıyla ("Ataşehir", "Merkez", "19 Mayıs"). Büyükşehir olmayan 51 ilin "Merkez" ilçesi vardır.
 - Bu iki tablo yalnızca migration ile değişir; herkes okuyabilir, kimse yazamaz.
 - `venues (city, district)` → `tr_districts (province, name)` yabancı anahtarı: işletme sahibi listede olmayan bir il/ilçe giremez.
+
+## Paket ve işletme özellikleri (2026-12-13, ADR-13 / ADR-14)
+- `venues.plan` (`free`|`pro`, varsayılan `free`) ve `venues.plan_expires_at` (null = süresiz). Bu kolonlara istemcinin
+  kolon izni yoktur; yalnızca `admin_set_venue_plan` değiştirir, `owner_get_plan` okur. Pro = `plan='pro'` ve süresi bitmemiş.
+- `booking_series`: haftalık sabit rezervasyon tanımı (saha, gün, yerel başlangıç saati, süre, ilk tarih, hafta sayısı ≤ 26).
+  Maçlar normal `manual` rezervasyon olarak üretilir ve `bookings.series_id` ile bağlanır; müsaitlik, çakışma kısıtı ve
+  takvim değişmez. Tablo yalnızca RPC ile okunur/yazılır.
+- `venue_customer_blocks (venue_id, user_id)`: kara liste. Engelli müşteri o sahada `create_booking_hold` çağıramaz
+  (`customer_blocked`). Tablo yalnızca RPC ile okunur/yazılır.
+- Kaporasız tesis PayTR anahtarı olmadan yayına alınabilir. `pitches_deposit_needs_key` tetikleyicisi, yayındaki
+  anahtarsız tesiste kapora girilmesini engeller (F-03 korunur).
 
 ## İndeksler
 `bookings(user_id, starts_at desc)`, `bookings(venue_id, starts_at)`, `bookings(hold_expires_at) where pending`, `venues(status, city, district)`.

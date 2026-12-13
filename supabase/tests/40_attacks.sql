@@ -899,6 +899,96 @@ begin
 end $$;
 
 -- =====================================================================================================
+-- 12. Pro package, recurring bookings, customer stats / blocklist, onboarding (20261213090000, ADR-13)
+-- =====================================================================================================
+insert into public.booking_series (id, venue_id, pitch_id, customer_name, iso_weekday, local_start,
+                                   duration_minutes, first_date, weeks)
+values ('45000000-0000-0000-0000-0000000000a1', '41000000-0000-0000-0000-0000000000a1',
+        '42000000-0000-0000-0000-0000000000a1', 'Abone A', 2, '21:00', 60, current_date + 7, 4);
+
+do $$
+declare
+  q_stats  text := $q$select count(*) from public.owner_customer_stats('41000000-0000-0000-0000-0000000000d1')$q$;
+  q_report text := $q$select count(*) from public.owner_venue_report('41000000-0000-0000-0000-0000000000d1', current_date, current_date + 6)$q$;
+  q_series text := $q$select public.owner_create_booking_series('42000000-0000-0000-0000-0000000000d1', pg_temp.slot(8, 10), 60, 4, 'Sahte Abone')$q$;
+  q_list   text := $q$select count(*) from public.owner_list_booking_series('41000000-0000-0000-0000-0000000000d1')$q$;
+begin
+  -- Stolen owner password (aal1) on the new owner RPCs: refused before any Pro check.
+  perform pg_temp.act('authenticated', '40000000-0000-0000-0000-0000000000d0');
+  perform set_config('request.jwt.claims', '{"aal":"aal1"}', true);
+  perform pg_temp.must_fail('A108',  'stolen password (aal1): owner_customer_stats (names, phones, no-shows)', q_stats, '^P0001 forbidden$');
+  perform pg_temp.must_fail('A108b', 'stolen password (aal1): owner_venue_report (revenue)', q_report, '^P0001 forbidden$');
+  perform pg_temp.must_fail('A108c', 'stolen password (aal1): owner_create_booking_series', q_series, '^P0001 forbidden$');
+  perform pg_temp.must_fail('A108d', 'stolen password (aal1): owner_list_booking_series (customer names)', q_list, '^P0001 forbidden$');
+end $$;
+
+do $$ begin
+  -- Owner B against owner A's venue (IDOR).
+  perform pg_temp.act('authenticated', '40000000-0000-0000-0000-0000000000b0');
+  perform pg_temp.must_fail('A109',  'owner B reads customer stats of venue A',
+    $q$select count(*) from public.owner_customer_stats('41000000-0000-0000-0000-0000000000a1')$q$, '^P0001 forbidden$');
+  perform pg_temp.must_fail('A109b', 'owner B reads revenue report of venue A',
+    $q$select public.owner_venue_report('41000000-0000-0000-0000-0000000000a1', current_date, current_date + 6)$q$, '^P0001 forbidden$');
+  perform pg_temp.must_fail('A109c', 'owner B lists recurring bookings of venue A',
+    $q$select count(*) from public.owner_list_booking_series('41000000-0000-0000-0000-0000000000a1')$q$, '^P0001 forbidden$');
+  perform pg_temp.must_fail('A109d', 'owner B cancels a recurring booking of venue A',
+    $q$select public.owner_cancel_booking_series('45000000-0000-0000-0000-0000000000a1')$q$, '^P0001 forbidden$');
+  perform pg_temp.must_fail('A109e', 'owner B blocks a customer at venue A',
+    $q$select public.owner_block_customer('41000000-0000-0000-0000-0000000000a1', '40000000-0000-0000-0000-0000000000c0')$q$, '^P0001 forbidden$');
+  perform pg_temp.must_fail('A109f', 'owner B creates recurring bookings on pitch of venue A',
+    $q$select public.owner_create_booking_series('42000000-0000-0000-0000-0000000000a1', pg_temp.slot(8, 10), 60, 4, 'Sabotaj')$q$, '^P0001 forbidden$');
+end $$;
+
+do $$ begin
+  -- Customer escalation.
+  perform pg_temp.act('authenticated', '40000000-0000-0000-0000-0000000000c9');
+  perform pg_temp.must_fail('A110',  'customer grants itself the owner role',
+    $q$select public.admin_grant_owner('owner-a@example.com')$q$, '^P0001 forbidden$');
+  perform pg_temp.must_fail('A110b', 'customer sets a venue plan',
+    $q$select public.admin_set_venue_plan('41000000-0000-0000-0000-0000000000a1', 'pro')$q$, '^P0001 forbidden$');
+  perform pg_temp.must_fail('A110c', 'customer reads the blocklist table',
+    $q$select count(*) from public.venue_customer_blocks$q$);
+  perform pg_temp.must_fail('A110d', 'customer removes itself from a blocklist',
+    $q$select public.owner_unblock_customer('41000000-0000-0000-0000-0000000000a1', '40000000-0000-0000-0000-0000000000c9')$q$, '^P0001 forbidden$');
+  -- Anonymous.
+  perform pg_temp.act('anon');
+  perform pg_temp.must_fail('A111',  'anon reads a venue plan', $q$select * from public.owner_get_plan('41000000-0000-0000-0000-0000000000a1')$q$);
+  perform pg_temp.must_fail('A111b', 'anon grants owner role', $q$select public.admin_grant_owner('owner-a@example.com')$q$);
+end $$;
+
+do $$ begin
+  -- Paywall bypass by a free-plan owner (OA has no MFA factor, so its aal1 session is a full owner session).
+  perform pg_temp.act('authenticated', '40000000-0000-0000-0000-0000000000a0');
+  perform pg_temp.must_fail('A112',  'free owner calls a Pro RPC (customer stats)',
+    $q$select count(*) from public.owner_customer_stats('41000000-0000-0000-0000-0000000000a1')$q$, '^P0001 pro_required$');
+  perform pg_temp.must_fail('A112b', 'free owner upgrades own plan column',
+    $q$update public.venues set plan = 'pro', plan_expires_at = null where id = '41000000-0000-0000-0000-0000000000a1'$q$);
+  perform pg_temp.must_fail('A112c', 'free owner writes booking_series directly',
+    $q$insert into public.booking_series (venue_id, pitch_id, customer_name, iso_weekday, local_start, duration_minutes, first_date, weeks)
+       values ('41000000-0000-0000-0000-0000000000a1', '42000000-0000-0000-0000-0000000000a1', 'X', 1, '10:00', 60, current_date, 1)$q$);
+  perform pg_temp.must_fail('A112d', 'free owner writes the blocklist directly',
+    $q$insert into public.venue_customer_blocks (venue_id, user_id) values ('41000000-0000-0000-0000-0000000000a1', '40000000-0000-0000-0000-0000000000c9')$q$);
+  perform pg_temp.must_fail('A112e', 'owner admin-sets own plan',
+    $q$select public.admin_set_venue_plan('41000000-0000-0000-0000-0000000000a1', 'pro')$q$, '^P0001 forbidden$');
+end $$;
+
+do $$ begin
+  -- Admin activates a deposit-free venue without a key (allowed, ADR-14), then the owner tries to switch
+  -- on a deposit: customer money would reach the platform account (F-03 regression).
+  update public.pitches set deposit_kurus = 0 where venue_id = '41000000-0000-0000-0000-0000000000a2';
+  perform pg_temp.act('authenticated', '00000000-0000-0000-0000-0000000000a1');
+  perform set_config('request.jwt.claims', '{"aal":"aal2"}', true);
+  perform public.admin_update_venue('41000000-0000-0000-0000-0000000000a2', 'active');
+  perform pg_temp.act('authenticated', '40000000-0000-0000-0000-0000000000a0');
+  perform pg_temp.must_fail('A113',  'owner enables a deposit on a live venue without PayTR key',
+    $q$update public.pitches set deposit_kurus = 50000 where id = '42000000-0000-0000-0000-0000000000a5'$q$, 'submerchant_key_required');
+  perform pg_temp.must_fail('A113b', 'owner adds a deposit pitch to a live venue without PayTR key',
+    $q$insert into public.pitches (venue_id, name, hourly_price_kurus, deposit_kurus) values ('41000000-0000-0000-0000-0000000000a2', 'K', 300000, 10000)$q$, 'submerchant_key_required');
+  raise exception using errcode = 'ZX998', message = 'undo fixture change';
+exception when sqlstate 'ZX998' then null;
+end $$;
+
+-- =====================================================================================================
 -- Summary
 -- =====================================================================================================
 \o
