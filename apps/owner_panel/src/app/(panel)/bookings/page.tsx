@@ -114,7 +114,7 @@ export default async function BookingsPage({ searchParams }: { searchParams: Sea
                       {b.source === 'block' ? '—' : name || '—'}
                       {phone && b.source !== 'block' ? <div className="text-xs text-textSecondary">{phone}</div> : null}
                     </td>
-                    <td className="px-4 py-3">{SOURCE_LABEL[b.source]}</td>
+                    <td className="px-4 py-3">{b.series_id ? 'Sabit' : SOURCE_LABEL[b.source]}</td>
                     <td className="px-4 py-3 whitespace-nowrap">
                       {b.source === 'block' ? '—' : `${formatTry(b.price_kurus)} / ${formatTry(b.deposit_kurus)}`}
                     </td>

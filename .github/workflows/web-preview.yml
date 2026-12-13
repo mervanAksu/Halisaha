@@ -2,6 +2,9 @@ name: Web preview (demo)
 
 # Builds the Flutter app in DEMO_MODE (no backend, fake payment) for the web and publishes it to GitHub Pages:
 #   https://mervanaksu.github.io/Halisaha/
+# When the PROD_SUPABASE_URL / PROD_SUPABASE_ANON_KEY secrets exist it also publishes the REAL player app
+# (connected to the production backend) under https://mervanaksu.github.io/Halisaha/app/ — the link players
+# use during the deposit-free pilot (ADR-14). Online payment is disabled on the web build.
 # One-time setup: repo Settings → Pages → Source: "GitHub Actions".
 
 on:
@@ -53,6 +56,32 @@ jobs:
           EOF
 
       - run: flutter pub get
+      - name: Build the real player app (/app/, only with production secrets)
+        env:
+          URL: ${{ secrets.PROD_SUPABASE_URL }}
+          ANON: ${{ secrets.PROD_SUPABASE_ANON_KEY }}
+          SUPPORT_EMAIL: ${{ vars.SUPPORT_EMAIL }}
+          SUPPORT_PHONE: ${{ vars.SUPPORT_PHONE }}
+          SUPPORT_WHATSAPP: ${{ vars.SUPPORT_WHATSAPP }}
+          OWNER_PANEL_URL: ${{ vars.OWNER_PANEL_URL }}
+          WEBSITE_URL: ${{ vars.WEBSITE_URL }}
+        run: |
+          if [ -z "$URL" ] || [ -z "$ANON" ]; then echo "::notice::No production secrets: /app/ is not published"; exit 0; fi
+          python3 - <<'PY'
+          import json, os
+          cfg = {'SUPABASE_URL': os.environ['URL'], 'SUPABASE_ANON_KEY': os.environ['ANON'], 'DEMO_MODE': 'false'}
+          for k in ('SUPPORT_EMAIL', 'SUPPORT_PHONE', 'SUPPORT_WHATSAPP', 'OWNER_PANEL_URL', 'WEBSITE_URL'):
+              if os.environ.get(k):
+                  cfg[k] = os.environ[k]
+          json.dump(cfg, open('env/web-prod.json', 'w'))
+          PY
+          cp web/index.html /tmp/index.demo.html && cp web/manifest.json /tmp/manifest.demo.json
+          sed -i 's|<title>Rövanş · Demo</title>|<title>Rövanş</title>|' web/index.html
+          python3 -c "import json;p='web/manifest.json';m=json.load(open(p,encoding='utf-8'));m.update(name='Rövanş',description='Halı saha rezervasyon uygulaması');json.dump(m,open(p,'w',encoding='utf-8'),ensure_ascii=False,indent=2)"
+          flutter build web --release --dart-define-from-file=env/web-prod.json --base-href /Halisaha/app/
+          rm -f env/web-prod.json
+          mv build/web /tmp/app-web
+          cp /tmp/index.demo.html web/index.html && cp /tmp/manifest.demo.json web/manifest.json
       - name: Build (demo mode)
         run: flutter build web --release --dart-define=DEMO_MODE=true --base-href /Halisaha/
 
@@ -83,10 +112,15 @@ jobs:
           cp "$GITHUB_WORKSPACE/tool/store_screenshots.mjs" .
           node store_screenshots.mjs http://localhost:8081/Halisaha/ "$GITHUB_WORKSPACE/apps/mobile/build/web/store"
 
+      - name: Real player app (published under /Halisaha/app/)
+        run: |
+          if [ -d /tmp/app-web ]; then cp -r /tmp/app-web build/web/app && cp build/web/app/index.html build/web/app/404.html; fi
+
       - name: Legal and support pages (published under /Halisaha/legal/)
         run: |
-          mkdir -p build/web/legal
+          mkdir -p build/web/legal build/web/isletme
           cp -r "$GITHUB_WORKSPACE/site/legal/." build/web/legal/
+          cp -r "$GITHUB_WORKSPACE/site/isletme/." build/web/isletme/
 
       - uses: actions/upload-artifact@v4
         if: always()

@@ -92,7 +92,7 @@ function PitchForm({ venueId, pitch }: { venueId: string; pitch?: PitchValues })
           <div>
             <label htmlFor={`deposit-${uid}`} className="label">Kapora (TL)</label>
             <input id={`deposit-${uid}`} name="deposit" inputMode="decimal" required defaultValue={pitch ? kurusToInput(pitch.deposit_kurus) : ''} className="input" placeholder="500" />
-            <p className="hint">Slot ücretini aşamaz. Kapora yoksa 0 yaz.</p>
+            <p className="hint">Slot ücretini aşamaz. Online ödeme açılana kadar 0 yaz: rezervasyon ödemesiz onaylanır, ücret sahada alınır.</p>
           </div>
           <div className="flex flex-col justify-end gap-2 text-sm">
             <label className="flex items-center gap-2">

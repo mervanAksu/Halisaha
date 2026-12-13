@@ -7,6 +7,9 @@ Kanıt: [`supabase/tests/40_attacks.sql`](../supabase/tests/40_attacks.sql) (CI'
 
 **Güncelleme (2026-11-22):** S-18 (işletme MFA'sı sunucuda yoktu) kapatıldı. Saldırı paketi: 131 saldırı, **131'i engellendi, açık zafiyet 0**.
 
+**Güncelleme (2026-12-13):** Pro paketi, sabit rezervasyon, müşteri listesi/kara liste, rapor, e-postayla işletmeci yetkisi ve kaporasız sahaların anahtarsız yayını eklendi (migration 20261213090000). Yeni yüzey için 21 saldırı (A108–A113: aal1 çalıntı parola, başka işletmenin verisi, müşteri yetki yükseltme, anonim çağrı, ücretsiz pakette Pro'yu atlatma, anahtarsız sahada kapora açma). Saldırı paketi: 152 saldırı, **152'si engellendi, açık zafiyet 0**. F-03 korunuyor: anahtarsız yayındaki sahada kapora girilemez.
+Bağımsız red-team incelemesi (2026-12-13): Kritik/Yüksek/Orta yok. RT-1 (Düşük, eşzamanlı onay + kapora değişikliği yarışı, para riski yok çünkü `create_booking_hold` yeniden kontrol ediyor) tetikleyicide `FOR SHARE` ile kapatıldı. RT-3 (Bilgi) `admin_grant_owner` yalnızca doğrulanmış e-postaya rol verir. **RT-2 (Bilgi, mevcut durum): PayTR pazaryeri split alanları `paytr-create-payment` içinde henüz gönderilmiyor (`VERIFY(paytr)`); DB'deki anahtar kontrolü yalnızca ön koşul. Kapora açılmadan önce split uygulanmalı, aksi halde kapora platform hesabına düşer.** RT-6 (Bilgi): Pro müşteri listesi ve sabit rezervasyon, ücretsiz araçlarla elle de yapılabilir; bunlar kolaylık özelliği, sert bir ödeme duvarı değil.
+
 ## Çalıştırılabilir saldırıyla kanıtlanan bulgular
 
 | ID | Önem | Konu | Saldırı | Düzeltme | Durum |

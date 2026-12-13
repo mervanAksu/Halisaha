@@ -3,6 +3,21 @@
 Format: [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/). Sürümleme: SemVer.
 
 ## [Unreleased]
+### Added (2026-12-13, ADR-13 / ADR-14 — Van pilotu)
+- **İşletme Pro paketi** (aylık abonelik için): Ücretsiz paket (listelenme, online rezervasyon, takvim, telefon rezervasyonu, saat kapatma, geldi/gelmedi) değişmedi. Pro'da: **sabit rezervasyonlar** (her hafta aynı saatteki takım, 26 haftaya kadar; dolu haftalar atlanır), **müşteri listesi** (maç, geldi, gelmedi, iptal), **kara liste** (o sahada online rezervasyon kapanır), **doluluk ve tahmini ciro raporu**. Panelde Paketim, Sabit Rezervasyonlar, Müşteriler, Raporlar ekranları.
+- Admin: tesise "90 gün Pro", tarihe kadar Pro veya Ücretsiz (denetim kaydına yazılır); **İşletmeci Ekle** ekranı (e-postayla işletmeci yetkisi, SQL gerekmez).
+- İşletmeci tanıtım sayfası `site/isletme/` (GitHub Pages `/isletme/`), pilot kılavuzu `docs/PILOT_VAN.md`.
+- Üretim Supabase secrets'ı varsa gerçek oyuncu uygulamasının web sürümü `/Halisaha/app/` adresine yayınlanır (kaporasız pilot için mağazasız erişim).
+
+### Changed
+- **Kaporasız tesis PayTR anahtarı olmadan yayına alınabiliyor** (önceden imkânsızdı ve kaporasız pilotu engelliyordu). Kapora için anahtar hâlâ zorunlu: anahtarsız yayındaki tesiste kapora girilemez (F-03 korunur).
+- Uygulamadaki yasal linkler `site/legal/` dosyalarına gidiyor ve `LEGAL_BASE_URL` verilmezse GitHub Pages adresine düşüyor (önceden `privacy`, `terms` gibi var olmayan sayfalara gidiyordu ve sürüm derlemesinde boştu). Release build destek iletişim bilgilerini repo Variables'tan alıyor.
+- Panelde kapora alanı açıklaması kaporasız moda göre güncellendi.
+
+### Security (2026-12-13)
+- Yeni RPC'ler allow-list'te, deny-by-default; owner yetkileri MFA kuralına bağlı. Saldırı paketi 152 senaryo (A108–A113 yeni), açık 0. Test 70 eklendi.
+- Mobil uygulama henüz captcha göndermediği için pilotta Supabase captcha kapalı kalmalı (BASELINE S-05 notu).
+
 ### Security (2026-11-22, S-18)
 - İşletmeci MFA'sı artık sunucuda zorunlu: doğrulanmış TOTP faktörü olan owner, aal1 oturumla hiçbir owner hakkına ulaşamaz (`owner_mfa_satisfied()`, migration 20261122100000, test 60, saldırılar A107–A107j; toplam 131 engellendi, 0 açık).
 - Mobil işletmeci girişine iki adımlı doğrulama (TOTP) adımı eklendi.

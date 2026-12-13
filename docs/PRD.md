@@ -42,8 +42,19 @@ uygulama. Kapora işletmeyi no-show'a karşı korur. İşletme takvimini tek bir
 | P7 | Ödeme bilgileri | Ünvan, VKN/TCKN, IBAN (PayTR alt üye işyeri kaydı için) |
 | P8 | Admin | Saha onayı/askıya alma, komisyon oranı, iade bekleyen ödemeler listesi |
 
+### İşletme Pro paketi (ADR-13, 2026-12-13)
+| # | Özellik | Kabul kriteri |
+|---|---|---|
+| P9 | Paketim | İşletme paketini (Ücretsiz/Pro, bitiş tarihi) ve iki paketin karşılaştırmasını görür |
+| P10 | Sabit rezervasyon (Pro) | Saha, ilk gün, saat, süre, 1–26 hafta, müşteri adı → her hafta aynı yerel saatte manuel rezervasyon. Dolu haftalar atlanır ve sayısı gösterilir. Seri tek tıkla durdurulur (gelecek maçlar iptal) |
+| P11 | Müşteriler + kara liste (Pro) | Son 12 ayın müşteri listesi: maç, geldi, gelmedi, iptal, son maç. Uygulama müşterisi kara listeye alınabilir; o sahada online rezervasyon yapamaz |
+| P12 | Raporlar (Pro) | Seçilen aralıkta (≤ 93 gün) doluluk %, tahmini ciro, uygulama/telefon/sabit maç sayısı, gelmeyen ve iptal, günlere göre doluluk |
+| P13 | Admin: işletmeci ekle, paket ver | E-postayla `owner` rolü verme; tesise "90 gün Pro", tarihe kadar Pro veya Ücretsiz |
+
 ## v1.1
-- Push bildirimleri (M10)
+- Push bildirimleri (M10) ve müşteriye otomatik maç hatırlatması (Pro)
+- Abonelik tahsilatı (şirket kurulduktan sonra)
+- Mobil uygulamaya captcha (BASELINE S-05)
 - Panelde hafta görünümü ve çoklu slot kapatma
 - Kampanya sayacı ("5 maç oyna, 6. maçın kaporası bizden")
 - Saha puanlama ve yorum

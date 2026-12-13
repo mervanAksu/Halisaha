@@ -40,7 +40,7 @@ Sonuç: Marka için TÜRKPATENT başvurusu yapılmalı. Kontrast kuralları (`#2
 ## ADR-9 · Kaporasız mod ile erken yayın seçeneği (2026-11-21)
 Bağlam: PayTR ve kurumsal mağaza hesapları şirket kuruluşuna bağlı.
 Karar: `deposit_kurus = 0` olan sahalarda rezervasyon ödeme olmadan onaylanır. Bu davranış zaten şemada var ve kötüye kullanım sınırlarıyla korunuyor. İlk işletmelerle ödeme altyapısı olmadan canlıya çıkılabilir.
-Sonuç: No-show koruması bu modda yok. İşletmeye bunun söylenmesi ve kara liste özelliğinin v1.1'e alınması gerekir.
+Sonuç: No-show koruması bu modda yok. İşletmeye bunun söylenmesi ve kara liste özelliğinin v1.1'e alınması gerekir. (Kara liste ADR-13 ile Pro pakette geldi.)
 
 ## ADR-10 · "Skorbord" tasarım dili (2026-11-21)
 Bağlam: Kullanıcı `flutter/samples` örneklerini referans gösterdi. Rezervasyon akışına en yakın örnek Compass'tı. Tuvalde 3 yön karşılaştırıldı: A Skorbord, B Çim Sahası, C Projektör.
@@ -57,3 +57,13 @@ Bağlam: İşletmeci modu Profilim'de bir anahtarla açılıyordu; profesyonel g
 Karar: İlk açılışta rol seçimi yapılır ve cihazda saklanır. Oyuncu telefon OTP ile (ADR-6), işletmeci web paneliyle aynı e-posta + şifre hesabıyla girer. Seçim yalnızca hangi ekranların gösterileceğini belirler; **yetki sunucudadır**: `owner` rolünü yalnızca admin verir, RLS ve RPC kontrolleri değişmedi. Rol seçimi kimseye işletmeci yetkisi vermez. Mod değişimi oturumu kapatır, böylece bir oturum tek kitleye aittir.
 Sonuç: Mobilde e-posta/şifre girişi eklendi. Captcha açıldığında (BASELINE S-05) bu uç da `captchaToken` göndermeli. İşletmeci başvurusu v1'de iletişim üzerinden yapılır (self-servis kayıt yok). Demo modda işletmeci girişi herhangi bir e-posta/şifreyle demo işletmeciye düşer; Profilim'deki demo anahtarı kaldırıldı.
 
+
+## ADR-13 · İşletme Pro paketi: aylık abonelik (2026-12-13)
+Bağlam: Kaporasız pilotta komisyon geliri yok. İşletmeye değer katan şey müşteri getirmekten çok takvim yönetimi ve no-show'u azaltmak.
+Karar: Temel özellikler (listelenme, online rezervasyon, takvim, telefon rezervasyonu, saat kapatma, geldi/gelmedi) **ücretsiz** kalır; çünkü uygulamanın oyuncuya değer taşıması için önce çok sayıda sahanın sisteme girmesi gerekir. **Pro** pakette: haftalık sabit rezervasyonlar (abone takımlar), müşteri listesi + gelmeme geçmişi + kara liste, doluluk ve tahmini ciro raporu. Paket `venues.plan` + `plan_expires_at` ile tutulur ve yalnızca admin değiştirir (`audit_log`). Ödeme altyapısı yok: abonelik ücreti şirket kurulana kadar alınmaz, pilotta admin Pro'yu süreli (ör. 90 gün) verir. Sabit rezervasyonlar ayrı bir kayıt türü değil, `series_id` ile bağlı normal manuel rezervasyonlardır.
+Sonuç: Fiyat pilotta işletmecilerle konuşularak belirlenir (`docs/PILOT_VAN.md`). Abonelik tahsilatı (fatura, otomatik ödeme) şirket kurulduktan sonra eklenir. Müşteriye otomatik hatırlatma (SMS/push) Pro'ya eklenecek bir sonraki özelliktir (M10). ADR-9'daki "kara liste v1.1" notu bu ADR ile karşılandı.
+
+## ADR-14 · Van pilotu ve kaporasız sahaların PayTR anahtarsız yayını (2026-12-13)
+Bağlam: Pilot Van'da, kaporasız (ADR-9) yapılacak. F-03 düzeltmesi PayTR alt üye işyeri anahtarı olmayan sahanın yayına alınmasını tamamen engelliyordu; bu, kaporasız pilotu imkânsız kılıyordu. Saha ziyaretlerini iki ekip arkadaşı yapıyor, geliştirici sahaya gitmiyor.
+Karar: Anahtar yalnızca kapora alan aktif sahası olan tesis için zorunlu. Yayındaki anahtarsız tesiste kapora girilemez (tetikleyici). Kaporalı tutma zaten anahtarsız açılmıyordu. Böylece müşteri parası hiçbir yolla platform hesabına düşemez (F-03 korunur, A101/A113). İşletmeci hesabı panelden e-postayla açılır (`admin_grant_owner`), SQL gerekmez. Bölge kısıtı kodda yoktur: yalnızca Van sahaları eklendiği için uygulama yalnızca Van'ı gösterir (ADR-11).
+Sonuç: Pilot süreci ve ekip iş bölümü `docs/PILOT_VAN.md` dosyasında.

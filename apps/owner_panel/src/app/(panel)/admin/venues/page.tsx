@@ -31,12 +31,14 @@ export default async function AdminVenuesPage() {
       status: v.status,
       commissionBps: v.commission_bps,
       paytrKey: v.paytr_submerchant_key,
+      plan: v.plan,
+      planExpiresAt: v.plan_expires_at,
     }))
     .sort((a, b) => order[a.status] - order[b.status]);
 
   return (
     <>
-      <PageHeader title="Saha Onayları" subtitle="Tesisleri onayla veya askıya al, komisyon oranını ve PayTR anahtarını belirle." />
+      <PageHeader title="Saha Onayları" subtitle="Tesisleri onayla veya askıya al; komisyonu, PayTR anahtarını ve paketi (Ücretsiz / Pro) belirle." />
       {venues.length === 0 ? (
         <EmptyState title="Henüz kayıtlı tesis yok." />
       ) : (

@@ -28,6 +28,7 @@ const List<String> knownErrorCodes = <String>[
   'too_many_active_bookings',
   'too_many_payment_attempts',
   'slot_started',
+  'customer_blocked',
 ];
 
 /// Turkish user message for a contract error code (API_CONTRACT "Hata kodları").
@@ -77,6 +78,8 @@ String messageForCode(String code) {
       return S.errTooManyPaymentAttempts;
     case 'slot_started':
       return S.errSlotStarted;
+    case 'customer_blocked':
+      return S.errCustomerBlocked;
     case 'profile_not_found':
       return S.errProfileMissing;
     default:

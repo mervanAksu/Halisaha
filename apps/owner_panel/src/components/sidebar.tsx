@@ -6,13 +6,18 @@ import { usePathname, useSearchParams } from 'next/navigation';
 const LINKS = [
   { href: '/calendar', label: 'Takvim' },
   { href: '/bookings', label: 'Rezervasyonlar' },
+  { href: '/recurring', label: 'Sabit Rezervasyonlar', pro: true },
+  { href: '/customers', label: 'Müşteriler', pro: true },
+  { href: '/reports', label: 'Raporlar', pro: true },
   { href: '/venues', label: 'Tesislerim' },
   { href: '/payout', label: 'Ödeme Bilgileri' },
   { href: '/security', label: 'Güvenlik' },
+  { href: '/plan', label: 'Paketim' },
 ];
 
 const ADMIN_LINKS = [
   { href: '/admin/venues', label: 'Saha Onayları' },
+  { href: '/admin/owners', label: 'İşletmeci Ekle' },
   { href: '/admin/refunds', label: 'İadeler' },
   { href: '/admin/payouts', label: 'IBAN Doğrulama' },
   { href: '/admin/audit', label: 'Denetim Kaydı' },
@@ -22,7 +27,7 @@ export function Sidebar({ isAdmin }: { isAdmin: boolean }) {
   const pathname = usePathname();
   const venue = useSearchParams().get('venue');
 
-  const render = (items: { href: string; label: string }[]) =>
+  const render = (items: { href: string; label: string; pro?: boolean }[]) =>
     items.map((l) => {
       const active = pathname === l.href || pathname.startsWith(`${l.href}/`);
       const href = venue ? `${l.href}?venue=${encodeURIComponent(venue)}` : l.href;
@@ -36,6 +41,9 @@ export function Sidebar({ isAdmin }: { isAdmin: boolean }) {
             }`}
           >
             {l.label}
+            {l.pro ? (
+              <span className="ml-2 rounded-full bg-volt px-1.5 py-px text-[10px] font-bold text-primary">PRO</span>
+            ) : null}
           </Link>
         </li>
       );
