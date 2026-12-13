@@ -24,7 +24,17 @@ const MESSAGES: Record<string, string> = {
   // Not in API_CONTRACT yet (raised by admin_update_venue / confirm_payment):
   venue_not_found: 'Tesis bulunamadı.',
   payment_not_found: 'Ödeme kaydı bulunamadı.',
-  submerchant_key_required: 'Sahayı yayına almak için önce PayTR alt üye işyeri anahtarını girin.',
+  submerchant_key_required:
+    'Kapora almak için önce PayTR alt üye işyeri anahtarı girilmeli. Şimdilik kaporayı 0 bırakın.',
+  customer_blocked: 'Bu müşteri kara listede.',
+  pro_required: 'Bu özellik Pro pakette. Paketim sayfasından bilgi alabilirsin.',
+  customer_not_found: 'Bu müşteri sahanızda uygulamadan rezervasyon yapmamış.',
+  no_slots_available: 'Seçilen haftaların hepsi dolu. Başka bir saat veya gün seç.',
+  invalid_weeks: 'Hafta sayısı 1 ile 26 arasında olmalı.',
+  customer_name_required: 'Müşteri adını gir.',
+  user_not_found: 'Bu e-postayla kayıtlı hesap yok. Önce Supabase panelinden kullanıcıyı oluştur.',
+  invalid_expiry: 'Bitiş tarihi gelecekte olmalı.',
+  invalid_plan: 'Geçersiz paket.',
   reauth_required: 'Güvenlik için tekrar giriş yapmalısın.',
   invalid_token: 'Geçersiz istek.',
   mfa_required: 'İki adımlı doğrulama gerekli.',

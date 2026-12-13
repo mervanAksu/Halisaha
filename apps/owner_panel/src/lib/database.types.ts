@@ -19,6 +19,7 @@ export type BookingStatus =
   | 'expired'
   | 'completed'
   | 'no_show';
+export type VenuePlan = 'free' | 'pro';
 export type PaymentStatus =
   | 'initiated'
   | 'succeeded'
@@ -57,6 +58,9 @@ type VenueRow = {
   commission_bps: number;
   cancellation_window_hours: number;
   paytr_submerchant_key: string | null;
+  // plan columns: no client column grants; only via admin_list_venues / owner_get_plan (ADR-13).
+  plan: VenuePlan;
+  plan_expires_at: string | null;
   created_at: string;
   updated_at: string;
 };
@@ -108,6 +112,7 @@ type BookingRow = {
   hold_expires_at: string | null;
   customer_name: string | null;
   customer_phone: string | null;
+  series_id?: string | null;
   note: string | null;
   cancelled_at: string | null;
   cancelled_by: string | null;
@@ -423,10 +428,86 @@ export type Database = {
         Args: { p_booking_id: string; p_status: BookingStatus };
         Returns: BookingRow;
       };
+      owner_get_plan: {
+        Args: { p_venue_id: string };
+        Returns: { plan: VenuePlan; plan_expires_at: string | null; has_pro: boolean }[];
+      };
+      admin_set_venue_plan: {
+        Args: { p_venue_id: string; p_plan: VenuePlan; p_expires_at?: string };
+        Returns: { plan: VenuePlan; plan_expires_at: string | null }[];
+      };
+      admin_grant_owner: {
+        Args: { p_email: string };
+        Returns: { user_id: string; full_name: string; email: string | null; role: AppRole }[];
+      };
+      owner_create_booking_series: {
+        Args: {
+          p_pitch_id: string;
+          p_first_starts_at: string;
+          p_duration_minutes: number;
+          p_weeks: number;
+          p_customer_name: string;
+          p_customer_phone?: string;
+          p_note?: string;
+        };
+        Returns: Json;
+      };
+      owner_cancel_booking_series: {
+        Args: { p_series_id: string; p_reason?: string };
+        Returns: number;
+      };
+      owner_list_booking_series: {
+        Args: { p_venue_id: string };
+        Returns: {
+          id: string;
+          pitch_id: string;
+          pitch_name: string;
+          customer_name: string;
+          customer_phone: string | null;
+          note: string | null;
+          iso_weekday: number;
+          local_start: string;
+          duration_minutes: number;
+          first_date: string;
+          weeks: number;
+          cancelled_at: string | null;
+          upcoming: number;
+          next_starts_at: string | null;
+        }[];
+      };
+      owner_customer_stats: {
+        Args: { p_venue_id: string };
+        Returns: {
+          customer_key: string;
+          user_id: string | null;
+          full_name: string | null;
+          phone: string | null;
+          is_app: boolean;
+          bookings: number;
+          completed: number;
+          no_show: number;
+          cancelled: number;
+          last_starts_at: string | null;
+          blocked: boolean;
+        }[];
+      };
+      owner_block_customer: {
+        Args: { p_venue_id: string; p_user_id: string; p_reason?: string };
+        Returns: undefined;
+      };
+      owner_unblock_customer: {
+        Args: { p_venue_id: string; p_user_id: string };
+        Returns: undefined;
+      };
+      owner_venue_report: {
+        Args: { p_venue_id: string; p_from: string; p_to: string };
+        Returns: Json;
+      };
     };
     Enums: {
       app_role: AppRole;
       venue_status: VenueStatus;
+      venue_plan: VenuePlan;
       booking_source: BookingSource;
       booking_status: BookingStatus;
       payment_status: PaymentStatus;

@@ -1,12 +1,13 @@
 'use client';
 
 import { useActionState } from 'react';
-import { adminUpdateVenue } from '@/actions/admin';
+import { adminSetPlan, adminUpdateVenue } from '@/actions/admin';
 import { FormMessage } from '@/components/form-message';
 import { SubmitButton } from '@/components/submit-button';
 import { VenueStatusBadge } from '@/components/status-badge';
 import type { ActionState } from '@/lib/action-state';
-import type { VenueStatus } from '@/lib/database.types';
+import type { VenuePlan, VenueStatus } from '@/lib/database.types';
+import { formatDateTime } from '@/lib/time';
 
 export type AdminVenue = {
   id: string;
@@ -17,12 +18,15 @@ export type AdminVenue = {
   status: VenueStatus;
   commissionBps: number;
   paytrKey: string | null;
+  plan: VenuePlan;
+  planExpiresAt: string | null;
 };
 
 export function AdminVenueCard({ venue }: { venue: AdminVenue }) {
   const [state, action] = useActionState<ActionState, FormData>(adminUpdateVenue, null);
   return (
-    <form action={action} className="panel-card space-y-4">
+    <div className="panel-card space-y-4">
+    <form action={action} className="space-y-4">
       <input type="hidden" name="venueId" value={venue.id} />
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
@@ -40,7 +44,7 @@ export function AdminVenueCard({ venue }: { venue: AdminVenue }) {
             <option value="suspended">Askıya alındı</option>
           </select>
           {!venue.paytrKey ? (
-            <p className="hint">Yayına almak için önce PayTR alt üye işyeri anahtarı girilmeli.</p>
+            <p className="hint">Anahtar yok: yalnızca kaporası 0 olan sahalarla yayına alınabilir (kaporasız pilot).</p>
           ) : null}
         </div>
         <div>
@@ -54,9 +58,6 @@ export function AdminVenueCard({ venue }: { venue: AdminVenue }) {
           <p className="hint">Boş bırakılırsa mevcut anahtar değişmez.</p>
         </div>
       </div>
-      {!venue.paytrKey && venue.status !== 'active' ? (
-        <p className="text-xs text-warning">PayTR anahtarı girilmeden onaylama önerilmez.</p>
-      ) : null}
       <FormMessage state={state} />
       <div className="flex flex-wrap gap-2">
         <SubmitButton name="intent" value="save" className="btn-primary">Kaydet</SubmitButton>
@@ -67,6 +68,41 @@ export function AdminVenueCard({ venue }: { venue: AdminVenue }) {
           <SubmitButton name="intent" value="suspend" className="btn-secondary text-danger" pendingLabel="…">Askıya al</SubmitButton>
         ) : null}
       </div>
+    </form>
+    <PlanControl venue={venue} />
+    </div>
+  );
+}
+
+function PlanControl({ venue }: { venue: AdminVenue }) {
+  const [state, action] = useActionState<ActionState, FormData>(adminSetPlan, null);
+  const active = venue.plan === 'pro' && (!venue.planExpiresAt || Date.parse(venue.planExpiresAt) > Date.now());
+  return (
+    <form action={action} className="space-y-3 border-t border-border pt-4">
+      <input type="hidden" name="venueId" value={venue.id} />
+      <div className="flex flex-wrap items-center gap-2 text-sm">
+        <span className="font-semibold">Paket:</span>
+        {active ? <span className="badge bg-volt text-primary">PRO</span> : <span className="badge bg-gray-200 text-textPrimary">ÜCRETSİZ</span>}
+        <span className="text-textSecondary">
+          {venue.plan === 'pro'
+            ? venue.planExpiresAt
+              ? `${active ? 'bitiş' : 'süresi doldu'}: ${formatDateTime(venue.planExpiresAt)}`
+              : 'süresiz'
+            : null}
+        </span>
+      </div>
+      <div className="flex flex-wrap items-end gap-2">
+        <SubmitButton name="intent" value="pro90" className="btn-accent btn-sm" pendingLabel="…">90 gün Pro (pilot)</SubmitButton>
+        <div>
+          <label htmlFor={`until-${venue.id}`} className="label">Pro bitiş tarihi</label>
+          <input id={`until-${venue.id}`} name="until" type="date" className="input" />
+        </div>
+        <SubmitButton name="intent" value="pro_custom" className="btn-secondary btn-sm" pendingLabel="…">Bu tarihe kadar Pro</SubmitButton>
+        {venue.plan === 'pro' ? (
+          <SubmitButton name="intent" value="free" className="btn-secondary btn-sm text-danger" pendingLabel="…">Ücretsize çevir</SubmitButton>
+        ) : null}
+      </div>
+      <FormMessage state={state} />
     </form>
   );
 }
