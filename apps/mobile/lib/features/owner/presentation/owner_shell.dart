@@ -5,9 +5,10 @@ import '../../../core/theme/app_theme.dart';
 import 'owner_bookings_screen.dart';
 import 'owner_hours_screen.dart';
 import 'owner_pitches_screen.dart';
+import 'owner_pro_screen.dart';
 import 'owner_today_screen.dart';
 
-/// Shell of the in-app owner panel (route `/owner`): Bugün, Rezervasyonlar, Sahalarım, Saatler.
+/// Shell of the in-app owner panel (route `/owner`): Bugün, Rezervasyonlar, Sahalarım, Saatler, İşletme (Pro).
 /// Always light, whatever the system theme says (docs/DESIGN.md "İşletmeci modu"): owners use it
 /// in daylight.
 class OwnerShell extends StatefulWidget {
@@ -33,6 +34,7 @@ class _OwnerShellState extends State<OwnerShell> {
             OwnerBookingsScreen(),
             OwnerPitchesScreen(),
             OwnerHoursScreen(),
+            OwnerProScreen(),
           ],
         ),
         bottomNavigationBar: NavigationBar(
@@ -58,6 +60,11 @@ class _OwnerShellState extends State<OwnerShell> {
               icon: Icon(Icons.schedule_outlined),
               selectedIcon: Icon(Icons.schedule),
               label: S.ownerTabHours,
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.workspace_premium_outlined),
+              selectedIcon: Icon(Icons.workspace_premium),
+              label: S.ownerTabPro,
             ),
           ],
         ),

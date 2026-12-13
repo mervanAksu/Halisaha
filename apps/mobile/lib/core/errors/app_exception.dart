@@ -29,6 +29,11 @@ const List<String> knownErrorCodes = <String>[
   'too_many_payment_attempts',
   'slot_started',
   'customer_blocked',
+  'pro_required',
+  'no_slots_available',
+  'invalid_weeks',
+  'customer_name_required',
+  'customer_not_found',
 ];
 
 /// Turkish user message for a contract error code (API_CONTRACT "Hata kodları").
@@ -80,6 +85,16 @@ String messageForCode(String code) {
       return S.errSlotStarted;
     case 'customer_blocked':
       return S.errCustomerBlocked;
+    case 'pro_required':
+      return S.errProRequired;
+    case 'no_slots_available':
+      return S.errNoSlotsAvailable;
+    case 'invalid_weeks':
+      return S.errInvalidWeeks;
+    case 'customer_name_required':
+      return S.errCustomerNameRequired;
+    case 'customer_not_found':
+      return S.errCustomerNotFound;
     case 'profile_not_found':
       return S.errProfileMissing;
     default:

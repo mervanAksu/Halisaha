@@ -9,6 +9,7 @@ Kararlar: ADR-9 (kaporasız mod), ADR-13 (Pro paketi), ADR-14 (Van pilotu). Bu d
 | Geliştirici | Hesap açar, tesisi onaylar, Pro'yu açar, geri bildirime göre düzeltme yapar, sayıları izler |
 
 Tanıtım sayfası (telefondan gösterilir): `https://mervanaksu.github.io/Halisaha/isletme/`
+Canlı demo (telefondan, giriş için herhangi bir e-posta/şifre): işletmeci paneli `https://mervanaksu.github.io/Halisaha/?mode=owner` → alttaki **İşletme** sekmesi (Pro: sabit rezervasyon, müşteriler/kara liste, rapor); oyuncu uygulaması `…/Halisaha/?mode=player`. Demo veriler örnektir, sayfa yenilenince sıfırlanır.
 Kaynak: `site/isletme/index.html`. Yayından önce `[AD SOYAD]`, `[TELEFON]`, `[WHATSAPP]` doldurulur.
 
 ## Yayın öncesi (geliştirici, bir kez)
