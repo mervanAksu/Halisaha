@@ -5,6 +5,8 @@ name: Release build
 # Secrets (Settings → Secrets → Actions):
 #   ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD
 #   PROD_SUPABASE_URL, PROD_SUPABASE_ANON_KEY            (optional — without them a DEMO build is produced)
+# Variables (optional): SUPPORT_EMAIL, SUPPORT_PHONE, SUPPORT_WHATSAPP, OWNER_PANEL_URL, WEBSITE_URL,
+#   PAYMENT_RESULT_BASE_URL. Legal links default to https://mervanaksu.github.io/Halisaha/legal.
 on:
   workflow_dispatch:
   push:
@@ -37,9 +39,23 @@ jobs:
         env:
           URL: ${{ secrets.PROD_SUPABASE_URL }}
           ANON: ${{ secrets.PROD_SUPABASE_ANON_KEY }}
+          # Optional repo variables (Settings → Secrets and variables → Actions → Variables).
+          SUPPORT_EMAIL: ${{ vars.SUPPORT_EMAIL }}
+          SUPPORT_PHONE: ${{ vars.SUPPORT_PHONE }}
+          SUPPORT_WHATSAPP: ${{ vars.SUPPORT_WHATSAPP }}
+          OWNER_PANEL_URL: ${{ vars.OWNER_PANEL_URL }}
+          WEBSITE_URL: ${{ vars.WEBSITE_URL }}
+          PAYMENT_RESULT_BASE_URL: ${{ vars.PAYMENT_RESULT_BASE_URL }}
         run: |
           if [ -n "$URL" ] && [ -n "$ANON" ]; then
-            python3 -c "import json,os;json.dump({'SUPABASE_URL':os.environ['URL'],'SUPABASE_ANON_KEY':os.environ['ANON'],'DEMO_MODE':'false'},open('env/ci.json','w'))"
+            python3 - <<'PY'
+          import json, os
+          cfg = {'SUPABASE_URL': os.environ['URL'], 'SUPABASE_ANON_KEY': os.environ['ANON'], 'DEMO_MODE': 'false'}
+          for k in ('SUPPORT_EMAIL', 'SUPPORT_PHONE', 'SUPPORT_WHATSAPP', 'OWNER_PANEL_URL', 'WEBSITE_URL', 'PAYMENT_RESULT_BASE_URL'):
+              if os.environ.get(k):
+                  cfg[k] = os.environ[k]
+          json.dump(cfg, open('env/ci.json', 'w'))
+          PY
             echo "FLAVOR=prod" >> $GITHUB_ENV
           else
             echo '{"DEMO_MODE":"true"}' > env/ci.json

@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0E0F0C">
+<title>Rövanş · Halı saha işletmeleri için</title>
+<meta name="description" content="Halı sahanızın takvimini tek yerden yönetin, boş saatlerinizi online doldurun. Pilot döneminde ücretsiz.">
+<style>
+  :root { --ink:#0E0F0C; --paper:#F7F7F3; --card:#FFFFFF; --volt:#D4FF3A; --grass:#1E5A37; --muted:#5C5F57; --line:#E3E3DC; --danger:#C4232F; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:16px/1.55 Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--ink); background:var(--paper); }
+  header { background:var(--ink); color:#fff; padding:28px 20px 36px; }
+  .wrap { max-width:760px; margin:0 auto; }
+  .brand { font-weight:800; font-style:italic; letter-spacing:.04em; font-size:20px; display:flex; align-items:center; gap:6px; }
+  .brand i { display:inline-block; width:9px; height:9px; border-radius:50%; background:var(--volt); }
+  h1 { font-size:30px; line-height:1.15; margin:22px 0 10px; }
+  h1 em { font-style:normal; background:var(--volt); color:var(--ink); padding:0 6px; border-radius:6px; }
+  header p { color:#D8D8D0; margin:0; font-size:17px; }
+  main { padding:8px 20px 48px; }
+  section { margin-top:32px; }
+  h2 { font-size:22px; margin:0 0 12px; }
+  .grid { display:grid; gap:12px; }
+  @media (min-width:640px) { .grid.two { grid-template-columns:1fr 1fr; } }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:18px; }
+  .card h3 { margin:0 0 6px; font-size:17px; }
+  .card p { margin:0; color:var(--muted); font-size:15px; }
+  .pain { border-left:4px solid var(--danger); }
+  .plan { border:2px solid var(--line); }
+  .plan.pro { border-color:var(--ink); }
+  .tag { display:inline-block; font-size:12px; font-weight:800; padding:2px 8px; border-radius:999px; background:var(--volt); color:var(--ink); vertical-align:middle; }
+  .tag.free { background:#E5E5DE; }
+  ul.check { list-style:none; padding:0; margin:12px 0 0; }
+  ul.check li { padding:6px 0 6px 26px; position:relative; border-top:1px solid var(--line); font-size:15px; }
+  ul.check li:first-child { border-top:0; }
+  ul.check li::before { content:"✓"; position:absolute; left:2px; color:var(--grass); font-weight:800; }
+  .pro ul.check li::before { content:"★"; color:var(--ink); }
+  ol.steps { padding-left:22px; margin:0; }
+  ol.steps li { margin:8px 0; }
+  .offer { background:var(--volt); border-radius:16px; padding:18px; font-weight:600; }
+  details { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px 16px; margin-top:10px; }
+  summary { font-weight:700; cursor:pointer; }
+  details p { color:var(--muted); margin:8px 0 2px; font-size:15px; }
+  .cta { display:flex; flex-wrap:wrap; gap:10px; margin-top:14px; }
+  .btn { display:inline-block; padding:12px 18px; border-radius:14px; font-weight:700; text-decoration:none; }
+  .btn.dark { background:var(--ink); color:#fff; }
+  .btn.light { background:var(--card); color:var(--ink); border:1px solid var(--line); }
+  footer { color:var(--muted); font-size:13px; padding:0 20px 32px; }
+  .note { color:var(--muted); font-size:13px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="brand">RÖVANŞ <i aria-hidden="true"></i></div>
+    <h1>Halı sahanın takvimi <em>tek ekranda</em>, boş saatlerin online doluyor.</h1>
+    <p>Defter, WhatsApp ve telefon trafiği yerine; oyuncular boş saatini görüp kendisi rezervasyon yapıyor. Pilot döneminde ücretsiz.</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <section aria-labelledby="pains">
+    <h2 id="pains">Tanıdık geldi mi?</h2>
+    <div class="grid two">
+      <div class="card pain"><h3>Gece telefon susmuyor</h3><p>"Abi yarın 21:00 boş mu?" diye arayanlara tek tek cevap veriyorsun.</p></div>
+      <div class="card pain"><h3>Aynı saat iki takıma</h3><p>Defterde karışıklık oluyor, iki takım aynı saatte kapıda.</p></div>
+      <div class="card pain"><h3>Takım gelmiyor</h3><p>Haber vermeden gelmeyen takım yüzünden saha boş, para yok.</p></div>
+      <div class="card pain"><h3>Boş saatler boş kalıyor</h3><p>Öğleden sonra ve hafta içi saatler dolmuyor ama kimse bilmiyor.</p></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="how">
+    <h2 id="how">Rövanş ile nasıl çalışıyor?</h2>
+    <div class="grid two">
+      <div class="card"><h3>Oyuncu için</h3><p>Uygulamayı açıyor, Van'da ilçesini seçiyor, sahanın boş saatlerini görüyor ve birkaç dokunuşla rezervasyonu yapıyor. Telefon açmasına gerek yok.</p></div>
+      <div class="card"><h3>Senin için</h3><p>Bütün rezervasyonlar — uygulamadan gelenler ve telefonla aldıkların — tek takvimde. Bilgisayardan da telefondan da yönetiyorsun. Çift rezervasyon sistem tarafından engelleniyor.</p></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="plans">
+    <h2 id="plans">Paketler</h2>
+    <div class="grid two">
+      <div class="card plan">
+        <h3>Ücretsiz <span class="tag free">HER ZAMAN</span></h3>
+        <p>Temel her şey, süresiz ücretsiz.</p>
+        <ul class="check">
+          <li>Uygulamada listelenme, online rezervasyon</li>
+          <li>Tüm sahalar için takvim</li>
+          <li>Telefon rezervasyonlarını da girme</li>
+          <li>Bakım/turnuva için saat kapatma</li>
+          <li>Geldi / gelmedi işaretleme</li>
+          <li>Saha ücretinden komisyon yok: ücreti sahada sen alıyorsun</li>
+        </ul>
+      </div>
+      <div class="card plan pro">
+        <h3>Pro <span class="tag">AYLIK</span></h3>
+        <p>Sahayı yönetmeyi kolaylaştıran ek araçlar.</p>
+        <ul class="check">
+          <li><strong>Sabit rezervasyonlar:</strong> her salı 21:00'deki takımı bir kez gir, 6 aya kadar takvime otomatik işlensin</li>
+          <li><strong>Müşteri listesi:</strong> kim kaç kez geldi, kaç kez gelmedi</li>
+          <li><strong>Kara liste:</strong> habersiz gelmeyeni online rezervasyona kapat</li>
+          <li><strong>Doluluk ve ciro raporu:</strong> hangi gün ve saatler boş kalıyor</li>
+        </ul>
+      </div>
+    </div>
+    <p class="offer" style="margin-top:12px">Van pilotuna katılan sahalara Pro paket ilk 3 ay ücretsiz. Sonrası için fiyatı birlikte konuşacağız; istemezsen ücretsiz pakette devam edersin.</p>
+  </section>
+
+  <section aria-labelledby="start">
+    <h2 id="start">Nasıl başlarız?</h2>
+    <div class="card">
+      <ol class="steps">
+        <li>E-posta adresini bize ver, sana işletmeci hesabı açalım.</li>
+        <li>Panele gir; tesisini, sahalarını, saat ücretlerini ve çalışma saatlerini ekle (10 dakika, istersen birlikte yapalım).</li>
+        <li>Sabit takımlarını ve bilinen rezervasyonlarını takvime gir.</li>
+        <li>Onaylıyoruz, sahan uygulamada görünür. Müşterilerine linki paylaş.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section aria-labelledby="faq">
+    <h2 id="faq">Sık sorulanlar</h2>
+    <details><summary>Ücretten komisyon alıyor musunuz?</summary><p>Hayır. Pilotta oyuncu online ödeme yapmıyor; saha ücretini sen sahada alıyorsun, biz araya girmiyoruz.</p></details>
+    <details><summary>Kapora alabilir miyim?</summary><p>Online kapora ileride açılacak. Açıldığında kapora ödeme kuruluşu üzerinden doğrudan senin hesabına aktarılır, platform yalnızca kaporadan küçük bir hizmet bedeli keser. Bunun için vergi levhalı bir işletme olman gerekir. Şimdilik rezervasyonlar kaporasız.</p></details>
+    <details><summary>Telefonla gelen müşterilerim ne olacak?</summary><p>Aynen devam. Onları da takvime giriyorsun; böylece uygulama o saati dolu gösteriyor ve çakışma olmuyor.</p></details>
+    <details><summary>Bilgisayarım yok, telefondan olur mu?</summary><p>Olur. Uygulamada "Sahamı yöneteceğim" ile giriyorsun; takvim, telefon rezervasyonu ve saat kapatma telefonda da var.</p></details>
+    <details><summary>Müşteri bilgileri kimde kalıyor?</summary><p>Senin sahanın verisini yalnızca sen görürsün. Uygulama müşterilerinin adı ve telefonu, yalnızca sahanda rezervasyonu varsa sana gösterilir. Veriler KVKK'ya uygun saklanır.</p></details>
+    <details><summary>Bırakmak istersem?</summary><p>İstediğin zaman bırakırsın, sözleşme veya taahhüt yok.</p></details>
+  </section>
+
+  <section aria-labelledby="contact">
+    <h2 id="contact">İletişim</h2>
+    <div class="card">
+      <p style="margin:0">Saha temsilcin: <strong>[AD SOYAD]</strong> · <a href="tel:[TELEFON]">[TELEFON]</a></p>
+      <div class="cta">
+        <a class="btn dark" href="https://wa.me/[WHATSAPP]">WhatsApp'tan yaz</a>
+        <a class="btn light" href="../">Uygulamayı gör (demo)</a>
+      </div>
+    </div>
+  </section>
+</main>
+<footer class="wrap">
+  <p>Rövanş · <a href="../legal/gizlilik.html">Gizlilik</a> · <a href="../legal/kvkk.html">KVKK</a> · <a href="../legal/kullanim-kosullari.html">Kullanım koşulları</a></p>
+  <p class="note">Köşeli parantez içindeki alanlar ([TELEFON] gibi) yayından önce doldurulacaktır.</p>
+</footer>
+</body>
+</html>

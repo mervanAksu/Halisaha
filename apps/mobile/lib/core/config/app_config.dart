@@ -13,7 +13,9 @@ abstract final class AppConfig {
   /// Web panel (apps/owner_panel) address shown in the owner account sheet; the row is hidden when empty.
   static const String ownerPanelUrl = String.fromEnvironment('OWNER_PANEL_URL');
   static const String websiteUrl = String.fromEnvironment('WEBSITE_URL');
-  static const String legalBaseUrl = String.fromEnvironment('LEGAL_BASE_URL');
+  /// Defaults to the GitHub Pages copy of `site/legal/` so a build without the define never links to nothing.
+  static const String legalBaseUrl =
+      String.fromEnvironment('LEGAL_BASE_URL', defaultValue: 'https://mervanaksu.github.io/Halisaha/legal');
 
   /// Base URL PayTR redirects to after a payment attempt (same value as the edge function secret
   /// `PAYMENT_RESULT_BASE_URL`). Its host is the only non-PayTR host the payment WebView may open.
@@ -22,12 +24,12 @@ abstract final class AppConfig {
   /// Public Supabase Storage bucket holding venue photos.
   static const String venuePhotosBucket = 'venue-photos';
 
-  /// Legal page slugs, appended to [legalBaseUrl].
-  static const String legalAbout = 'about';
-  static const String legalPrivacy = 'privacy';
-  static const String legalTerms = 'terms';
-  static const String legalKvkk = 'kvkk';
-  static const String legalDistanceSales = 'distance-sales';
+  /// Legal pages, appended to [legalBaseUrl]. They are the files in `site/legal/` (test: legal_urls_test).
+  static const String legalAbout = 'index.html';
+  static const String legalPrivacy = 'gizlilik.html';
+  static const String legalTerms = 'kullanim-kosullari.html';
+  static const String legalKvkk = 'kvkk.html';
+  static const String legalDistanceSales = 'mesafeli-satis.html';
 
   /// Backend-free preview build (`--dart-define=DEMO_MODE=true`): in-memory repositories,
   /// no Supabase, no PayTR. Used for the GitHub Pages web preview.

@@ -17,6 +17,7 @@ Ajan kadrosu ve iş bölümü: [`AGENTS.md`](AGENTS.md).
 supabase/            → Postgres migrations, RLS, RPC, Edge Functions (sahibi: backend-engineer, payments-engineer)
 security/            → tehdit modeli, bulgular, güvenlik temel ayarları (sahibi: red-team)
 site/legal/          → yasal ve destek sayfaları (GitHub Pages)
+site/isletme/        → işletmeci tanıtım sayfası (GitHub Pages /isletme/)
 store/               → mağaza metinleri, gizlilik formu cevapları, görseller
 apps/mobile/         → Flutter müşteri uygulaması (sahibi: flutter-engineer)
 apps/owner_panel/    → Next.js işletme paneli (sahibi: web-panel-engineer)
@@ -78,4 +79,5 @@ cd apps/owner_panel && npm ci && npm run typecheck && npm run lint && npm run de
 - 2026-11-21: Kırmızı takım (114 saldırı) 10 açık + 17 statik bulgu çıkardı; hepsi kapatıldı. Ders: "engellendi" testleri doğru hata koduyla doğrulanmalı (TESTBUG), aksi halde yanlış güven verir.
 - 2026-11-21: Supabase `is_admin()` MFA ister; testlerde admin için `request.jwt.claims = {"aal":"aal2"}` ayarlanır.
 - 2026-11-22: Owner MFA yalnızca panel arayüzünde zorlanıyordu; aal1 JWT tüm owner haklarına ulaşıyordu. Çözüm: `owner_mfa_satisfied()` ortak owner yardımcılarında (migration 100000, A107, test 60). Ders: arayüzde zorlanan güvenlik kuralı veritabanında da zorlanır.
+- 2026-12-13: F-03 düzeltmesi "anahtarsız saha yayına alınamaz" diyordu ve ADR-9'daki kaporasız modu fiilen kapatmıştı. Ders: güvenlik düzeltmesi bir ürün kararını (ADR) etkiliyorsa ikisi birlikte test edilir (70g, A113).
 - Bu tür dersler buraya kısa bir satır olarak eklenir ve ilgili skill dosyası da güncellenir.

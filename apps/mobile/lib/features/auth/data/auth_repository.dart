@@ -51,7 +51,8 @@ class AuthRepository {
   /// never reveals whether an e-mail exists.
   Future<void> signInWithPassword({required String email, required String password}) => guard(() async {
         try {
-          // TODO(BASELINE S-05): pass captchaToken here once captcha is enabled, same as the OTP path.
+          // TODO(BASELINE S-05): neither this nor sendOtp sends a captchaToken yet. Keep Supabase captcha OFF
+          // until a mobile Turnstile widget passes one on both paths, or every mobile sign-in fails.
           await _client.auth.signInWithPassword(email: email.trim(), password: password);
         } on AuthException catch (e) {
           final text = e.message.toLowerCase();
