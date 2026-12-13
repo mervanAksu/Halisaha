@@ -4,6 +4,9 @@ create schema if not exists auth;
 create table if not exists auth.users (
   id uuid primary key, phone text, email text, raw_user_meta_data jsonb default '{}'::jsonb
 );
+-- Supabase columns used by admin_grant_owner (20261213090000).
+alter table auth.users add column if not exists email_confirmed_at timestamptz default now();
+alter table auth.users add column if not exists created_at timestamptz default now();
 create or replace function auth.uid() returns uuid language sql stable as $$
   select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid
 $$;

@@ -88,7 +88,10 @@ language plpgsql security definer set search_path = public as $$
 declare v_id uuid; v_role public.app_role;
 begin
   if not public.is_admin() then raise exception 'forbidden'; end if;
-  select u.id into v_id from auth.users u where lower(u.email) = lower(btrim(p_email)) limit 1;
+  -- Only a confirmed address can receive the owner role (red-team RT-3).
+  select u.id into v_id from auth.users u
+   where lower(u.email) = lower(btrim(p_email)) and u.email_confirmed_at is not null
+   order by u.created_at limit 1;
   if v_id is null then raise exception 'user_not_found'; end if;
   select p.role into v_role from public.profiles p where p.id = v_id for update;
   if v_role = 'customer' then
@@ -128,11 +131,14 @@ end $$;
 -- A live venue without a key cannot start taking deposits (owner edits a pitch or adds one).
 create or replace function public.pitches_deposit_needs_key() returns trigger
 language plpgsql security definer set search_path = public as $$
+declare v_status public.venue_status; v_key text;
 begin
-  if new.deposit_kurus > 0 and new.is_active and exists (
-       select 1 from public.venues
-        where id = new.venue_id and status = 'active' and paytr_submerchant_key is null) then
-    raise exception 'submerchant_key_required';
+  if new.deposit_kurus > 0 and new.is_active then
+    -- FOR SHARE waits for a concurrent admin_update_venue (FOR UPDATE), so activation and a deposit change
+    -- cannot both pass on stale snapshots (red-team RT-1). create_booking_hold re-checks the key anyway.
+    select status, paytr_submerchant_key into v_status, v_key
+      from public.venues where id = new.venue_id for share;
+    if v_status = 'active' and v_key is null then raise exception 'submerchant_key_required'; end if;
   end if;
   return new;
 end $$;
@@ -422,15 +428,14 @@ create or replace function public.owner_venue_report(p_venue_id uuid, p_from dat
 returns jsonb
 language plpgsql stable security definer set search_path = public as $$
 declare
-  v_capacity bigint;
-  v_result   jsonb;
+  v_result jsonb;
 begin
   perform public._require_venue_access(p_venue_id, true);
   if p_from is null or p_to is null or p_to < p_from or p_to - p_from > 92 then raise exception 'invalid_range'; end if;
 
   with days as (
     select d::date as day, extract(isodow from d)::smallint as dow
-      from generate_series(p_from, p_to, interval '1 day') d
+      from generate_series(p_from::timestamp, p_to::timestamp, interval '1 day') d
   ), cap as (
     select dy.dow,
            sum(case when h.close_time > h.open_time

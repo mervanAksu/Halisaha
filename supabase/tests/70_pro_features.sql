@@ -231,6 +231,10 @@ begin
   assert r = 'admin', '70f admin untouched: ' || r;
   r := pg_temp.as_user(ad, 'v', $q$select role from public.admin_grant_owner('yok@example.com')$q$, true);
   assert r = 'ERR user_not_found', '70f unknown: ' || r;
+  -- Unconfirmed e-mail address cannot become an owner.
+  insert into auth.users (id, email, email_confirmed_at) values ('70000000-0000-0000-0000-0000000000e2', 'onaysiz@example.com', null);
+  r := pg_temp.as_user(ad, 'v', $q$select role from public.admin_grant_owner('onaysiz@example.com')$q$, true);
+  assert r = 'ERR user_not_found', '70f unconfirmed: ' || r;
   raise notice 'ok 70f admin grants owner role by e-mail';
 end $$;
 

@@ -57,4 +57,4 @@ Vergi, şirket, fatura gibi sorulara saha ekibi tavsiye vermez; işletmeciyi ken
 | Gelmeme oranı | Raporlar | Takip ediliyor |
 | Ödeme isteği | Ziyaret notları | Birkaç işletme "buna para veririm" / "kapora şart" diyor |
 
-Eşik tutarsa: şirket kurulur, abonelik tahsilatı ve PayTR kaporası açılır. Tutmazsa proje portföy olarak kalır.
+Eşik tutarsa: şirket kurulur, abonelik tahsilatı ve PayTR kaporası açılır. **Kapora açılmadan önce** `paytr-create-payment` içindeki pazaryeri split alanları (`VERIFY(paytr)`) uygulanmalıdır; şu an gönderilmiyor (red-team RT-2). Tutmazsa proje portföy olarak kalır.
