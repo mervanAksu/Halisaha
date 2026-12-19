@@ -25,10 +25,13 @@ create trigger venues_prune_photo_labels
   for each row execute function public.venues_prune_photo_labels();
 
 -- Built-in jsonb_path_exists only: no custom function in the constraint (nothing new to allow-list).
+-- strict + type() check: in lax mode a number, boolean, object or [] compares as "unknown" and slips
+-- through the filter (security review M-1). Values can only be the seven words below, and keys are pruned
+-- to photo_paths (≤ 10 paths), so the column stays tiny.
 alter table public.venues add constraint venues_photo_labels_ok check (
   jsonb_typeof(photo_labels) = 'object'
   and not jsonb_path_exists(photo_labels,
-    '$.* ? (!(@ == "pitch" || @ == "exterior" || @ == "locker_room" || @ == "shower" || @ == "cafe" || @ == "parking" || @ == "other"))')
+    'strict $.* ? (@.type() != "string" || !(@ == "pitch" || @ == "exterior" || @ == "locker_room" || @ == "shower" || @ == "cafe" || @ == "parking" || @ == "other"))')
 );
 
 -- Public like photo_paths; owners write it under the same RLS policy (venues_update_owner).

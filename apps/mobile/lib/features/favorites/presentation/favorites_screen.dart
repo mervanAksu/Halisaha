@@ -7,7 +7,6 @@ import '../../../core/l10n/strings.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/theme/app_spacing.dart';
-import '../../../core/utils/urls.dart';
 import '../../../core/widgets/async_value_widget.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/venue_photo.dart';

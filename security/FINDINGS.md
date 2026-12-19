@@ -58,3 +58,7 @@ Bağımsız red-team incelemesi (2026-12-13): Kritik/Yüksek/Orta yok. RT-1 (Dü
 - Bazı bankaların 3DS sayfası ana çerçeveyi yönlendiriyor mu? (M-02; PayTR test kartıyla denenecek)
 - Supabase planında sızdırılmış parola koruması ve ağ kısıtlaması var mı? (BASELINE)
 - Barındırılan Supabase'de `auth.mfa_factors` kolonları (`user_id`, `status` = `verified`) ve migration rolünün (`postgres`) bu tabloyu okuma izni; her erişim JWT'sinde `aal` claim'i bulunması. (S-18; claim yoksa `aal1` sayılır, yani güvenli tarafta kalır)
+
+## Güvenlik incelemesi: tesis fotoğraf etiketleri (2026-12-19)
+- **M-1 (Orta, kapatıldı):** `venues_photo_labels_ok` lax jsonpath kullanıyordu; sayı, boolean, nesne ve boş dizi değerleri geçiyordu (5 MB iç içe nesne yazılabiliyordu, herkese açık kolon). Kısıt `strict` + `type()` kontrolüyle yeniden yazıldı; test 80 bu değerlerin hepsini doğru hata koduyla doğruluyor.
+- **L-1 (Düşük, açık, v1.1):** Storage yazma politikası işletmenin kendi klasörüne her isimle dosya koymasına izin veriyor; `photo_paths`'te listelenmeyen eski nesneleri silen bir temizlik işi yok. Öneri: politikaya `<venue_id>/<uuid>.(jpg|png|webp)` isim kontrolü ve günlük temizlik cron'u.

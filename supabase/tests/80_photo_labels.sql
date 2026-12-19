@@ -37,6 +37,17 @@ begin
   -- Unknown label value refused.
   r := pg_temp.as_owner(o1, format($q$update public.venues set photo_labels = jsonb_build_object(%L, '<script>') where id = %L$q$, p1, v));
   assert r like 'ERR %venues_photo_labels_ok%', '80b bad value: ' || r;
+  -- Non-string values refused (lax-mode gap found in review M-1), including a 5 MB nested object.
+  r := pg_temp.as_owner(o1, format($q$update public.venues set photo_labels = jsonb_build_object(%L, 5) where id = %L$q$, p1, v));
+  assert r like 'ERR %venues_photo_labels_ok%', '80b number: ' || r;
+  r := pg_temp.as_owner(o1, format($q$update public.venues set photo_labels = jsonb_build_object(%L, true) where id = %L$q$, p1, v));
+  assert r like 'ERR %venues_photo_labels_ok%', '80b boolean: ' || r;
+  r := pg_temp.as_owner(o1, format($q$update public.venues set photo_labels = jsonb_build_object(%L, '[]'::jsonb) where id = %L$q$, p1, v));
+  assert r like 'ERR %venues_photo_labels_ok%', '80b empty array: ' || r;
+  r := pg_temp.as_owner(o1, format($q$update public.venues set photo_labels = jsonb_build_object(%L, jsonb_build_object('a', repeat('A', 5000000))) where id = %L$q$, p1, v));
+  assert r like 'ERR %venues_photo_labels_ok%', '80b nested blob: ' || r;
+  r := pg_temp.as_owner(o1, format($q$update public.venues set photo_labels = jsonb_build_object(%L, null) where id = %L$q$, p1, v));
+  assert r like 'ERR %venues_photo_labels_ok%', '80b null: ' || r;
   -- Not an object refused.
   r := pg_temp.as_owner(o1, format($q$update public.venues set photo_labels = '["pitch"]' where id = %L$q$, v));
   assert r like 'ERR %venues_photo_labels_ok%', '80b array: ' || r;

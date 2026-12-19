@@ -5,7 +5,6 @@ import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/theme/app_text.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/formatters.dart';
-import '../../../../core/utils/urls.dart';
 import '../../../../core/widgets/venue_photo.dart';
 import '../../../../core/widgets/primary_button.dart';
 import '../../domain/venue_summary.dart';
