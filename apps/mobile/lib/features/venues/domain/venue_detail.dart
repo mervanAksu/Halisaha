@@ -1,4 +1,5 @@
 import 'pitch.dart';
+import 'venue_photos.dart';
 
 class VenueDetail {
   const VenueDetail({
@@ -10,6 +11,7 @@ class VenueDetail {
     required this.address,
     required this.cancellationWindowHours,
     required this.photoPaths,
+    this.photoLabels = const <String, String>{},
     required this.amenities,
     required this.pitches,
     this.lat,
@@ -40,6 +42,7 @@ class VenueDetail {
       phone: json['phone'] as String?,
       coverPhotoPath: json['cover_photo_path'] as String?,
       photoPaths: ((json['photo_paths'] as List?) ?? const []).map((e) => e as String).toList(),
+      photoLabels: parsePhotoLabels(json['photo_labels']),
       amenities: ((json['amenities'] as List?) ?? const []).map((e) => e as String).toList(),
       cancellationWindowHours: (json['cancellation_window_hours'] as num?)?.toInt() ?? 24,
       pitches: pitches,
@@ -57,6 +60,9 @@ class VenueDetail {
   final String? phone;
   final String? coverPhotoPath;
   final List<String> photoPaths;
+
+  /// What each photo shows (`exterior`, `locker_room` …), keyed by path. See venue_photos.dart.
+  final Map<String, String> photoLabels;
   final List<String> amenities;
   final int cancellationWindowHours;
   final List<Pitch> pitches;

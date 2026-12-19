@@ -32,7 +32,7 @@ Yeni kullanıcıda `profiles` satırı trigger ile oluşur. İlk girişte `full_
 | `favorites` | kendi: select/insert/delete | — | `user_id` varsayılan `auth.uid()` |
 | `device_tokens` | kendi: CRUD | — | FCM token |
 | `venue_payout_accounts` | — | kendi sahaları: select/insert/update | IBAN, VKN/TCKN |
-| Storage `venue-photos` | public okuma | `<venue_id>/...` altına yazma | |
+| Storage `venue-photos` | public okuma | `<venue_id>/...` altına yazma | Yükleme: JPG/PNG/WebP, en fazla 5 MB, tesis başına 10 fotoğraf. Sıra, kapak ve etiket `venues.photo_paths`, `cover_photo_path`, `photo_labels` ile tek güncellemede yazılır (web paneli ve mobil işletmeci paneli). |
 
 ## RPC'ler (`supabase.rpc(name, params)`)
 

@@ -16,10 +16,11 @@ import '../../venues/domain/pitch.dart';
 import '../domain/owner_logic.dart';
 import '../domain/owner_models.dart';
 import 'owner_common.dart';
+import 'owner_photos_section.dart';
 import 'owner_providers.dart';
 import 'owner_account_button.dart';
 
-/// "Sahalarım": price, deposit and active switch of each pitch.
+/// "Sahalarım": venue photos, then price, deposit and active switch of each pitch.
 class OwnerPitchesScreen extends ConsumerWidget {
   const OwnerPitchesScreen({super.key});
 
@@ -55,12 +56,10 @@ class _PitchList extends ConsumerWidget {
         onRetry: () => ref.invalidate(ownerPitchesProvider(venue.id)),
       ),
       data: (pitches) {
-        if (pitches.isEmpty) {
-          return const EmptyState(icon: Icons.sports_soccer, message: S.ownerNoPitches);
-        }
         return RefreshIndicator(
           onRefresh: () async {
             ref.invalidate(ownerPitchesProvider(venue.id));
+            ref.invalidate(ownerVenuePhotosProvider(venue.id));
             try {
               await ref.read(ownerPitchesProvider(venue.id).future);
             } catch (_) {
@@ -70,9 +69,23 @@ class _PitchList extends ConsumerWidget {
           child: ListView.separated(
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.all(AppSpacing.l),
-            itemCount: pitches.length,
+            itemCount: pitches.length + 1,
             separatorBuilder: (_, __) => const SizedBox(height: AppSpacing.m),
-            itemBuilder: (context, i) => _PitchCard(pitch: pitches[i]),
+            itemBuilder: (context, i) {
+              if (i == 0) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    OwnerPhotosSection(venue: venue),
+                    if (pitches.isEmpty) ...[
+                      const SizedBox(height: AppSpacing.l),
+                      const EmptyState(icon: Icons.sports_soccer, message: S.ownerNoPitches),
+                    ],
+                  ],
+                );
+              }
+              return _PitchCard(pitch: pitches[i - 1]);
+            },
           ),
         );
       },

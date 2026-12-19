@@ -1,14 +1,19 @@
+import 'dart:typed_data';
+
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../../core/config/app_config.dart';
 import '../../../core/errors/app_exception.dart';
 import '../../../core/l10n/strings.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/utils/json_utils.dart';
 import '../../booking/domain/booking.dart';
 import '../../venues/domain/pitch.dart';
+import '../../venues/domain/venue_photos.dart';
 import '../domain/owner_logic.dart';
 import '../domain/owner_models.dart';
 import '../domain/owner_pro_models.dart';
+import '../domain/photo_upload.dart';
 
 /// Everything the in-app owner panel needs from the backend. The Supabase implementation talks to
 /// the owner RPCs and the RLS-protected tables of docs/API_CONTRACT.md; the demo build swaps in an
@@ -56,6 +61,20 @@ abstract class OwnerRepository {
     required int depositKurus,
     required bool isActive,
   });
+
+  // --- Venue photos ---------------------------------------------------------------------------
+
+  /// Order, cover and labels of a venue's photos.
+  Future<VenuePhotoSet> fetchVenuePhotos(String venueId);
+
+  /// Uploads one image to Storage under `<venueId>/` and returns its path (not yet listed on the venue).
+  Future<String> uploadVenuePhoto({required String venueId, required Uint8List bytes, required String extension});
+
+  /// Writes order, cover and labels (the DB drops labels of removed photos).
+  Future<void> saveVenuePhotos(String venueId, VenuePhotoSet photos);
+
+  /// Deletes an uploaded image that is no longer listed (best effort).
+  Future<void> deleteVenuePhotoObject(String path);
 
   // --- Pro package (ADR-13) ---------------------------------------------------------------------
 
@@ -330,4 +349,49 @@ class SupabaseOwnerRepository implements OwnerRepository {
         });
         return VenueReport.fromJson(asRow(response));
       });
+
+  @override
+  Future<VenuePhotoSet> fetchVenuePhotos(String venueId) => guard(() async {
+        final row = await _client
+            .from('venues')
+            .select('cover_photo_path, photo_paths, photo_labels')
+            .eq('id', venueId)
+            .single();
+        return VenuePhotoSet.fromJson(row);
+      });
+
+  @override
+  Future<String> uploadVenuePhoto({required String venueId, required Uint8List bytes, required String extension}) =>
+      guard(() async {
+        final path = '$venueId/${randomUuidV4()}.$extension';
+        await _client.storage.from(AppConfig.venuePhotosBucket).uploadBinary(
+              path,
+              bytes,
+              fileOptions: FileOptions(contentType: photoContentType(extension), upsert: false),
+            );
+        return path;
+      });
+
+  @override
+  Future<void> saveVenuePhotos(String venueId, VenuePhotoSet photos) => guard(() async {
+        final rows = await _client
+            .from('venues')
+            .update({
+              'photo_paths': photos.paths,
+              'cover_photo_path': photos.cover,
+              'photo_labels': cleanPhotoLabels(photos.labels, photos.paths),
+            })
+            .eq('id', venueId)
+            .select('id');
+        if ((rows as List).isEmpty) throw AppException.fromCode('forbidden');
+      });
+
+  @override
+  Future<void> deleteVenuePhotoObject(String path) async {
+    try {
+      await _client.storage.from(AppConfig.venuePhotosBucket).remove([path]);
+    } catch (_) {
+      // The venue no longer lists it; a leftover object is harmless.
+    }
+  }
 }

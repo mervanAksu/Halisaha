@@ -53,6 +53,8 @@ type VenueRow = {
   phone: string | null;
   cover_photo_path: string | null;
   photo_paths: string[];
+  /** { "<photo path>": "exterior" | "pitch" | "locker_room" | "shower" | "cafe" | "parking" | "other" } */
+  photo_labels: Record<string, string>;
   amenities: string[];
   status: VenueStatus;
   commission_bps: number;

@@ -43,7 +43,7 @@ class VenuesRepository {
         final row = await _client
             .from('venues')
             .select(
-              'id, name, description, city, district, address, lat, lng, phone, cover_photo_path, photo_paths, '
+              'id, name, description, city, district, address, lat, lng, phone, cover_photo_path, photo_paths, photo_labels, '
               'amenities, cancellation_window_hours, '
               'pitches(id, venue_id, name, format, is_indoor, hourly_price_kurus, deposit_kurus, slot_minutes, is_active, sort_order)',
             )

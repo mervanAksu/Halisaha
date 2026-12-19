@@ -116,7 +116,9 @@ class DemoVenuesRepository implements VenuesRepository {
       return foldTr('${v.name} ${v.district} ${v.city} ${v.address}').contains(query);
     }).toList()
       ..sort((a, b) => foldTr(a.name).compareTo(foldTr(b.name)));
-    return list.map((v) => v.toSummary(isFavorite: _store.favoriteIds.contains(v.id))).toList();
+    return list
+        .map((v) => v.toSummary(isFavorite: _store.favoriteIds.contains(v.id), coverPhotoPath: _store.photosOf(v.id).cover))
+        .toList();
   }
 
   @override
@@ -140,7 +142,7 @@ class DemoVenuesRepository implements VenuesRepository {
     await _latency();
     final venue = _store.venueById(venueId);
     if (venue == null) throw AppException.fromCode('venue_not_found');
-    return venue.toDetail();
+    return venue.toDetail(photos: _store.photosOf(venueId));
   }
 
   @override

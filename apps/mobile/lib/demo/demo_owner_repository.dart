@@ -1,13 +1,18 @@
+import 'dart:typed_data';
+
 import '../core/errors/app_exception.dart';
 import '../core/l10n/strings.dart';
 import '../core/utils/formatters.dart';
+import '../core/widgets/local_photo_registry.dart';
 import '../features/booking/domain/booking.dart';
 import '../features/owner/data/owner_repository.dart';
 import '../features/owner/domain/owner_logic.dart';
 import '../features/owner/domain/owner_models.dart';
 import '../features/owner/domain/owner_pro_logic.dart';
 import '../features/owner/domain/owner_pro_models.dart';
+import '../features/owner/domain/photo_upload.dart';
 import '../features/venues/domain/pitch.dart';
+import '../features/venues/domain/venue_photos.dart';
 import 'demo_data.dart';
 import 'demo_store.dart';
 
@@ -262,6 +267,38 @@ class DemoOwnerRepository implements OwnerRepository {
     return updated;
   }
 
+
+
+  // --- Venue photos ---------------------------------------------------------------------------
+
+  @override
+  Future<VenuePhotoSet> fetchVenuePhotos(String venueId) async {
+    await _latency();
+    return _store.photosOf(venueId);
+  }
+
+  /// Demo "upload": the bytes stay in memory under a path the photo widget resolves.
+  @override
+  Future<String> uploadVenuePhoto({required String venueId, required Uint8List bytes, required String extension}) async {
+    await _latency();
+    final path = 'local/${randomUuidV4()}.$extension';
+    LocalPhotoRegistry.put(path, bytes);
+    return path;
+  }
+
+  @override
+  Future<void> saveVenuePhotos(String venueId, VenuePhotoSet photos) async {
+    await _latency();
+    if (photos.paths.length > VenuePhotoSet.maxPhotos) throw AppException.fromCode('invalid_input');
+    _store.venuePhotos[venueId] = VenuePhotoSet(
+      paths: photos.paths,
+      cover: photos.cover,
+      labels: cleanPhotoLabels(photos.labels, photos.paths),
+    );
+  }
+
+  @override
+  Future<void> deleteVenuePhotoObject(String path) async => LocalPhotoRegistry.remove(path);
 
   // --- Pro package ---------------------------------------------------------------------------
 

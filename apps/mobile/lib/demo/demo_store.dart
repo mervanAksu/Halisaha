@@ -1,12 +1,14 @@
 import '../core/errors/app_exception.dart';
 import '../core/l10n/strings.dart';
 import '../core/utils/formatters.dart';
+import '../core/utils/turkish.dart';
 import '../features/booking/domain/booking.dart';
 import '../features/booking/domain/cancel_result.dart';
 import '../features/booking/domain/payment_session.dart';
 import '../features/profile/domain/profile.dart';
 import '../features/venues/domain/pitch.dart';
 import '../features/venues/domain/slot.dart';
+import '../features/venues/domain/venue_photos.dart';
 import 'demo_availability.dart';
 import 'demo_data.dart';
 
@@ -37,6 +39,17 @@ class DemoStore {
   );
 
   final List<DemoVenue> venues = demoVenues;
+
+  /// Photos per venue; the demo owner can change them (Sahalarım → Tesis fotoğrafları).
+  /// Covers rotate in the order the list shows venues (by name), so neighbours look different.
+  late final Map<String, VenuePhotoSet> venuePhotos = () {
+    final byName = List.of(demoVenues)..sort((a, b) => foldTr(a.name).compareTo(foldTr(b.name)));
+    return <String, VenuePhotoSet>{
+      for (var i = 0; i < byName.length; i++) byName[i].id: demoPhotoSetFor(byName[i], i),
+    };
+  }();
+
+  VenuePhotoSet photosOf(String venueId) => venuePhotos[venueId] ?? const VenuePhotoSet(paths: []);
 
   /// Demo switch "İşletmeci modunu dene": flips the demo user's role between customer and owner.
   void setOwnerMode(bool enabled) {

@@ -10,7 +10,7 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/utils/urls.dart';
 import '../../../core/widgets/async_value_widget.dart';
 import '../../../core/widgets/empty_state.dart';
-import '../../../core/widgets/network_image_box.dart';
+import '../../../core/widgets/venue_photo.dart';
 import '../domain/favorite_venue.dart';
 import 'favorites_providers.dart';
 
@@ -81,7 +81,7 @@ class _FavoriteTile extends ConsumerWidget {
             SizedBox(
               width: 96,
               height: 96,
-              child: NetworkImageBox(url: venuePhotoUrl(venue.coverPhotoPath), title: venue.name),
+              child: VenuePhoto(path: venue.coverPhotoPath, venueName: venue.name),
             ),
             const SizedBox(width: AppSpacing.m),
             Expanded(
