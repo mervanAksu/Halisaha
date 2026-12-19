@@ -3,6 +3,11 @@
 Format: [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/). Sürümleme: SemVer.
 
 ## [Unreleased]
+### Added (2026-12-19, tesis fotoğrafları)
+- **Fotoğraf etiketleri:** her tesis fotoğrafına ne gösterdiği seçilir (Dış görünüm, Saha, Soyunma odası, Duş, Kafeterya, Otopark, Diğer). Oyuncu galeride etiketi görür. `venues.photo_labels` (migration 20261219090000), test 80.
+- **Mobil işletmeci paneli → Sahalarım → Tesis fotoğrafları:** galeriden seçme veya fotoğraf çekme, etiketleme, kapak yapma, sıralama, silme. Yüklemeden önce boyut küçültülür (en fazla 1600 px), tür dosyanın içeriğinden doğrulanır (JPG/PNG/WebP, ≤ 5 MB, ≤ 10 fotoğraf). Web panelinde etiket seçimi ve sıralama eklendi.
+- **Demo görselleri:** her demo tesis olanaklarına göre dış görünüm, saha, soyunma odası, duş ve kafeterya görselleri gösteriyor. Görseller çizim (stok fotoğraf değil, lisans sorunu yok), `tool/demo_art/draw_venue_photos.py` ile üretilir, toplam ~80 KB WebP. Demoda işletmecinin eklediği fotoğraflar oyuncu tarafında hemen görünür.
+
 ### Added (2026-12-13, mobil İşletme sekmesi)
 - Mobil işletmeci paneline **İşletme** sekmesi: paket kartı (Pro/Ücretsiz), **Sabit rezervasyonlar** (liste, yeni seri formu, seriyi durdur), **Müşteriler ve kara liste**, **Doluluk ve ciro raporu** (son 7 / 30 gün, önümüzdeki 14 gün). Web panelindeki Pro ekranlarıyla aynı RPC'leri kullanır. Pro olmayan işletmede araçlar kilitli görünür ve paketi anlatır.
 - Demo: Mavi Çim 90 günlük Pro'da; 30 günlük gerçekçi geçmiş, iki sabit seri, gelmeme alışkanlığı olan iki müşteri. Tanıtım sayfasında işletmeci demosuna doğrudan link (`?mode=owner`).

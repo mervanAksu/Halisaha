@@ -127,6 +127,37 @@ abstract final class S {
   static const String removeFavorite = 'Favorilerden çıkar';
   static const String openInMaps = 'Haritada aç';
   static const String amenities = 'Olanaklar';
+
+  // --- Tesis fotoğrafları ---------------------------------------------------------------------------
+  static const String photoLabelExterior = 'Dış görünüm';
+  static const String photoLabelPitch = 'Saha';
+  static const String photoLabelLockerRoom = 'Soyunma odası';
+  static const String photoLabelShower = 'Duş';
+  static const String photoLabelCafe = 'Kafeterya';
+  static const String photoLabelParking = 'Otopark';
+  static const String photoLabelOther = 'Diğer';
+  static const String photosTitle = 'Tesis fotoğrafları';
+  static const String photosHint = 'Oyuncular rezervasyon yaparken bu fotoğrafları görür. Dışarıdan görünüm, saha, soyunma odası ve duş fotoğrafı eklemen önerilir.';
+  static const String photosEmpty = 'Henüz fotoğraf yok.';
+  static const String photosAdd = 'Fotoğraf ekle';
+  static const String photosFromGallery = 'Galeriden seç';
+  static const String photosFromCamera = 'Fotoğraf çek';
+  static const String photosCover = 'Kapak';
+  static const String photosMakeCover = 'Kapak yap';
+  static const String photosLabel = 'Bu fotoğrafta ne var?';
+  static const String photosNoLabel = 'Etiket yok';
+  static const String photosMoveLeft = 'Öne al';
+  static const String photosMoveRight = 'Arkaya al';
+  static const String photosDelete = 'Fotoğrafı sil';
+  static const String photosDeleteConfirm = 'Bu fotoğraf tesisten kaldırılacak.';
+  static const String photosUploaded = 'Fotoğraf eklendi. Ne gösterdiğini seç.';
+  static const String photosSaved = 'Fotoğraflar güncellendi.';
+  static const String photosDeleted = 'Fotoğraf silindi.';
+  static const String photosLimit = 'En fazla 10 fotoğraf ekleyebilirsin.';
+  static const String photosTooBig = 'Fotoğraf en fazla 5 MB olabilir.';
+  static const String photosBadType = 'Yalnızca JPG, PNG veya WebP fotoğraf ekleyebilirsin.';
+  static const String photosUploadFailed = 'Fotoğraf yüklenemedi. Biraz sonra tekrar dene.';
+  static const String photosCount = 'fotoğraf';
   static const String selectPitch = 'Saha seç';
   static const String selectDate = 'Tarih seç';
   static const String selectTime = 'Saat seç';

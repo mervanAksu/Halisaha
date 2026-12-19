@@ -13,7 +13,8 @@ import '../../../core/utils/urls.dart';
 import '../../../core/widgets/async_value_widget.dart';
 import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/loading_view.dart';
-import '../../../core/widgets/network_image_box.dart';
+import '../../../core/widgets/photo_label_chip.dart';
+import '../../../core/widgets/venue_photo.dart';
 import '../../../core/widgets/primary_button.dart';
 import '../../booking/domain/booking_draft.dart';
 import '../../favorites/presentation/favorites_providers.dart';
@@ -21,6 +22,7 @@ import '../domain/pitch.dart';
 import '../domain/slot.dart';
 import '../domain/slot_groups.dart';
 import '../domain/venue_detail.dart';
+import '../domain/venue_photos.dart';
 import 'venues_providers.dart';
 import 'widgets/date_strip.dart';
 import 'widgets/slot_grid.dart';
@@ -192,7 +194,7 @@ class _VenueDetailScreenState extends ConsumerState<VenueDetailScreen> {
     return ListView(
       padding: const EdgeInsets.only(bottom: AppSpacing.xl),
       children: [
-        _PhotoGallery(paths: venue.galleryPaths, venueName: venue.name),
+        _PhotoGallery(paths: venue.galleryPaths, labels: venue.photoLabels, venueName: venue.name),
         Padding(
           padding: const EdgeInsets.all(AppSpacing.l),
           child: Column(
@@ -422,9 +424,10 @@ class _EmptyDay extends ConsumerWidget {
 }
 
 class _PhotoGallery extends StatefulWidget {
-  const _PhotoGallery({required this.paths, required this.venueName});
+  const _PhotoGallery({required this.paths, required this.labels, required this.venueName});
 
   final List<String> paths;
+  final Map<String, String> labels;
   final String venueName;
 
   @override
@@ -444,12 +447,18 @@ class _PhotoGalleryState extends State<_PhotoGallery> {
         fit: StackFit.expand,
         children: [
           if (paths.isEmpty)
-            NetworkImageBox(url: null, title: widget.venueName)
+            VenuePhoto(path: null, venueName: widget.venueName)
           else
             PageView.builder(
               itemCount: paths.length,
               onPageChanged: (i) => setState(() => _page = i),
-              itemBuilder: (context, i) => NetworkImageBox(url: venuePhotoUrl(paths[i]), title: widget.venueName),
+              itemBuilder: (context, i) => VenuePhoto(path: paths[i], venueName: widget.venueName),
+            ),
+          if (paths.isNotEmpty && widget.labels[paths[_page.clamp(0, paths.length - 1)]] != null)
+            Positioned(
+              left: AppSpacing.m,
+              top: AppSpacing.m,
+              child: PhotoLabelChip(text: venuePhotoLabelText(widget.labels[paths[_page.clamp(0, paths.length - 1)]]!)),
             ),
           if (paths.length > 1)
             Positioned(

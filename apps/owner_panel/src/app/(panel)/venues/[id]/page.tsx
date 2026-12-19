@@ -28,7 +28,7 @@ export default async function VenueDetailPage({
     supabase
       .from('venues')
       .select(
-        'id, owner_id, name, description, city, district, address, lat, lng, phone, cover_photo_path, photo_paths, amenities, status, cancellation_window_hours, created_at, updated_at',
+        'id, owner_id, name, description, city, district, address, lat, lng, phone, cover_photo_path, photo_paths, photo_labels, amenities, status, cancellation_window_hours, created_at, updated_at',
       )
       .eq('id', id)
       .maybeSingle(),
@@ -87,7 +87,12 @@ export default async function VenueDetailPage({
 
       <section className="panel-card" aria-labelledby="sec-photos">
         <h2 id="sec-photos" className="mb-4 text-[17px] font-semibold text-primary">Fotoğraflar</h2>
-        <PhotoManager venueId={venue.id} initialPaths={venue.photo_paths} initialCover={venue.cover_photo_path} />
+        <PhotoManager
+          venueId={venue.id}
+          initialPaths={venue.photo_paths}
+          initialCover={venue.cover_photo_path}
+          initialLabels={(venue.photo_labels ?? {}) as Record<string, string>}
+        />
       </section>
 
       <section className="panel-card" aria-labelledby="sec-hours">

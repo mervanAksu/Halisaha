@@ -36,6 +36,7 @@ venues *─* profiles via venue_customer_blocks (kara liste)
 - `audit_log` (append-only): saha durum, komisyon, PayTR anahtarı, iptal süresi ve IBAN değişiklikleri (IBAN'ın yalnızca son 4 hanesi).
 - `consent_events` (append-only): KVKK aydınlatma ve pazarlama izni geçmişi.
 - `venues_photo_paths_ok`: fotoğraflar `<venue_id>/<uuid>.(jpg|png|webp)` biçiminde olur, en fazla 10 tanedir, kapak fotoğrafı listeden seçilir.
+- `venues.photo_labels` (2026-12-19): `{ "<fotoğraf yolu>": "<etiket>" }`. Etiketler sabit listeden: `exterior` (Dış görünüm), `pitch` (Saha), `locker_room` (Soyunma odası), `shower` (Duş), `cafe` (Kafeterya), `parking` (Otopark), `other` (Diğer). `venues_photo_labels_ok` başka değeri reddeder; `venues_prune_photo_labels` tetikleyicisi listede olmayan fotoğrafların etiketini siler, böylece fotoğraf silmek hiçbir zaman etiket yüzünden başarısız olmaz. Herkes okur, sahibi yazar.
 - İşletme MFA'sı (2026-11-22, S-18): doğrulanmış MFA faktörü olan işletmenin yetkileri (`is_venue_owner()`, sahibine özel `venues`/`pitches`/`venue_hours`/`bookings`/`payments`/`venue_payout_accounts` erişimi, işletme RPC'leri, `venue-photos` yazma) JWT `aal2` ister (`owner_mfa_satisfied()`). Faktörü olmayan işletme ve müşteri erişimi değişmez.
 
 ## Konum (il / ilçe) (2026-11-22, ADR-11)

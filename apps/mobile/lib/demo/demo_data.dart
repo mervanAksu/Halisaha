@@ -1,5 +1,6 @@
 import '../features/venues/domain/pitch.dart';
 import '../features/venues/domain/venue_detail.dart';
+import '../features/venues/domain/venue_photos.dart';
 import '../features/venues/domain/venue_summary.dart';
 
 /// Fictional venue used by the demo build. All names are invented.
@@ -51,7 +52,7 @@ class DemoVenue {
   String get openTime => _hhmm(openMinutes);
   String get closeTime => _hhmm(closeMinutes);
 
-  VenueSummary toSummary({required bool isFavorite}) => VenueSummary(
+  VenueSummary toSummary({required bool isFavorite, String? coverPhotoPath}) => VenueSummary(
         id: id,
         name: name,
         city: city,
@@ -61,9 +62,10 @@ class DemoVenue {
         openTime: openTime,
         closeTime: closeTime,
         isFavorite: isFavorite,
+        coverPhotoPath: coverPhotoPath,
       );
 
-  VenueDetail toDetail() => VenueDetail(
+  VenueDetail toDetail({VenuePhotoSet photos = const VenuePhotoSet(paths: [])}) => VenueDetail(
         id: id,
         name: name,
         description: description,
@@ -75,9 +77,39 @@ class DemoVenue {
         phone: phone,
         amenities: amenities,
         cancellationWindowHours: cancellationWindowHours,
-        photoPaths: const [],
+        coverPhotoPath: photos.cover,
+        photoPaths: photos.paths,
+        photoLabels: photos.labels,
         pitches: pitches,
       );
+}
+
+/// Illustrated photos for a demo venue (assets/demo/venues, drawn by tool/demo_art/draw_venue_photos.py):
+/// a cover that varies by venue, the pitch, then what its amenities promise.
+VenuePhotoSet demoPhotoSetFor(DemoVenue v, int index) {
+  const exterior = 'demo/venues/exterior.webp';
+  const indoor = 'demo/venues/pitch_indoor.webp';
+  const night = 'demo/venues/pitch_night.webp';
+  final paths = <String>[];
+  final labels = <String, String>{};
+  void add(String path, String label) {
+    if (paths.contains(path)) return;
+    paths.add(path);
+    labels[path] = label;
+  }
+
+  final String cover = switch (index % 3) {
+    0 => exterior,
+    1 => v.pitches.any((p) => p.isIndoor) ? indoor : night,
+    _ => night,
+  };
+  add(cover, cover == exterior ? 'exterior' : 'pitch');
+  add(v.pitches.any((p) => p.isIndoor) ? indoor : night, 'pitch');
+  if (v.amenities.contains('soyunma')) add('demo/venues/locker_room.webp', 'locker_room');
+  if (v.amenities.contains('dus')) add('demo/venues/shower.webp', 'shower');
+  if (v.amenities.contains('kafeterya')) add('demo/venues/cafe.webp', 'cafe');
+  add(exterior, 'exterior');
+  return VenuePhotoSet(paths: paths, cover: cover, labels: labels);
 }
 
 Pitch _pitch(String id, String name, String format, {required int price, required int deposit, bool indoor = true, int order = 0}) {

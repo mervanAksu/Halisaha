@@ -7,6 +7,7 @@ import { fail, ok, type ActionState } from '@/lib/action-state';
 import { AMENITIES } from '@/lib/constants';
 import { toTurkishError } from '@/lib/errors';
 import { parseNumber, str } from '@/lib/form';
+import { PHOTO_LABEL_KEYS } from '@/lib/photo-labels';
 
 function locationAwareError(error: { message?: string | null; code?: string | null }): string {
   // FK venues(city, district) -> tr_districts violated.
@@ -73,6 +74,7 @@ export async function saveVenuePhotos(
   venueId: string,
   coverPath: string | null,
   photoPaths: string[],
+  labels: Record<string, string> = {},
 ): Promise<ActionState> {
   const client = await actionClient();
   if (!client) return fail(toTurkishError({ message: 'not_authenticated' }));
@@ -81,9 +83,16 @@ export async function saveVenuePhotos(
   if (!photoPaths.every((p) => p.startsWith(prefix)) || (coverPath !== null && !photoPaths.includes(coverPath))) {
     return fail('Geçersiz fotoğraf listesi.');
   }
+  // Keep only labels of listed photos with a known value (the database enforces the same).
+  const cleanLabels: Record<string, string> = {};
+  for (const [path, label] of Object.entries(labels ?? {})) {
+    if (photoPaths.includes(path) && (PHOTO_LABEL_KEYS as readonly string[]).includes(label)) {
+      cleanLabels[path] = label;
+    }
+  }
   const { data, error } = await client.supabase
     .from('venues')
-    .update({ photo_paths: photoPaths, cover_photo_path: coverPath })
+    .update({ photo_paths: photoPaths, cover_photo_path: coverPath, photo_labels: cleanLabels })
     .eq('id', venueId)
     .select('id');
   if (error) return fail(toTurkishError(error));
